@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Money Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap">
+<style>
+/* Nomics look: warm paper, cream cards, flat illustration, green actions, purple phase labels. Single light theme by design. */
+:root{
+  color-scheme:light;
+  --paper:#EEE9E1; --card:#F8F5EF; --card-2:#F2EDE4; --line:#E0D9CC; --line-2:#D3CABB;
+  --ink:#26241F; --ink-2:#4A463E; --muted:#8B8478;
+  --green:#3E7A4A; --green-d:#2F6239; --green-2:#DCEAD6;
+  --orange:#B65A2C; --red:#C63C32; --red-2:#F5DDD8;
+  --gold:#E2B33C; --gold-2:#F6E7BF; --blue:#5F86A6; --blue-2:#DCE6EE;
+  --purple:#8C7CF2; --purple-2:#E8E4FD;
+  --display:"Outfit",ui-sans-serif,system-ui,sans-serif;
+  --body:"Nunito",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px;border-radius:10px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--green);font-weight:700}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--purple)}
+.eyebrow.orange{color:var(--orange)}
+
+/* app column */
+.col{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 24px}
+.col.wide{max-width:1100px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;font-family:var(--display);font-weight:600;font-size:16px;background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-d);transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--green-d)}
+.btn:disabled{opacity:.45}
+.btn.full{width:100%}
+.btn.red{background:var(--red);box-shadow:0 3px 0 #9B2B23}
+.btn.orange{background:var(--orange);box-shadow:0 3px 0 #8E4420}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line-2);border:1px solid var(--line)}
+.btn.small{padding:9px 14px;font-size:14px;border-radius:12px}
+input[type=text],input[type=password],textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus,textarea:focus{border-color:var(--purple);outline:none}
+textarea{min-height:120px;resize:vertical}
+label.lbl{font-family:var(--display);font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-family:var(--display);font-weight:600;font-size:12px;background:var(--purple-2);color:#5A4BC8}
+.pill.green{background:var(--green-2);color:var(--green-d)}
+.pill.dark{background:var(--ink);color:#fff}
+.notice{background:var(--gold-2);border-radius:14px;padding:12px 14px;font-size:14px}
+.err{background:var(--red-2);color:#7E231C;border-radius:14px;padding:12px 14px;font-size:14px}
+
+/* ---------- home ---------- */
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand b{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.hero h1{font-size:34px;line-height:1.08}
+.phases{display:flex;gap:6px;flex-wrap:wrap}
+.phases span{font-family:var(--display);font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+.levels-list{display:grid;gap:8px}
+.lv-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.lv-item .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card-2)}
+.lv-item b{font-family:var(--display);font-weight:600;font-size:15px;display:block;line-height:1.2}
+.lv-item small{font-size:12px;color:var(--muted)}
+.lv-item .tick{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px}
+
+/* ---------- player ---------- */
+.player{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:10px 12px}
+.topbar{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 2px 10px}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:22px;color:var(--muted);display:grid;place-items:center}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.segs i.done{background:var(--green)}
+.segs i.now{background:var(--green);opacity:.45}
+.xp{font-family:var(--display);font-weight:700;font-size:13px;color:var(--green-d);background:var(--green-2);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.xp.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.lvhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 2px 8px}
+.lvhead > div:first-child{min-width:0}
+.lvhead .eyebrow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvhead h2{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.speed{display:flex;gap:6px}
+.speed button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 9px;font-size:12px;font-weight:700;font-family:var(--display)}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card-2);border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.stage{flex:0 0 auto;position:relative;background:var(--card-2)}
+.stage > svg{display:block;width:100%;height:auto}
+.feed{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;background:var(--card)}
+.dock{flex:0 0 auto;padding:12px 14px 14px;background:var(--card);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;max-height:58%;overflow-y:auto}
+.dock:empty{display:none}
+.dock .q{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.3;text-align:center;margin:2px 0 4px}
+
+/* chat */
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:pop .28s ease-out}
+.msg.right{flex-direction:row-reverse;align-self:flex-end}
+.msg .av{flex:0 0 34px;width:34px;height:34px}
+.bub{background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:15px;line-height:1.4}
+.msg.right .bub{border-radius:16px 16px 4px 16px;background:var(--blue-2);border-color:#C7D6E3}
+.bub .who{display:block;font-family:var(--display);font-weight:600;font-size:11px;color:var(--muted);letter-spacing:.04em;margin-bottom:1px}
+.narr{align-self:center;text-align:center;font-size:14px;color:var(--ink-2);background:var(--card-2);border-radius:12px;padding:8px 12px;max-width:94%;animation:pop .28s ease-out}
+.narr b{color:var(--ink)}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mine{align-self:flex-end;background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 12px;font-size:15px;max-width:86%;animation:pop .25s ease-out}
+
+/* options */
+.opt{display:block;width:100%;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.35;box-shadow:0 2px 0 var(--line)}
+.opt:hover:not(:disabled){border-color:var(--line-2)}
+.opt.sel{border-color:var(--ink)}
+.opt.right{border-color:var(--green);background:var(--green-2)}
+.opt.wrong{border-color:var(--red);background:var(--red-2)}
+.opt.faded{opacity:.55}
+.opt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* feedback sheet */
+.sheet{border-radius:18px;padding:14px 16px;animation:rise .3s ease-out}
+.sheet.good{background:var(--green-2)}
+.sheet.bad{background:var(--red-2)}
+.sheet.neutral{background:var(--card-2)}
+.sheet h3{font-size:18px;display:flex;align-items:center;gap:8px}
+.sheet h3 .gain{font-size:13px;color:var(--green);font-weight:700}
+.sheet p{font-size:14px;color:var(--ink-2);margin-top:4px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* intro card */
+.intro{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px;text-align:center}
+.intro .art{border-radius:20px;overflow:hidden;background:var(--card-2)}
+.intro h2{font-size:28px;line-height:1.1}
+.intro .fmt{display:inline-flex;align-self:center;font-family:var(--display);font-weight:600;font-size:12px;border-radius:999px;padding:4px 10px;background:var(--ink);color:#fff}
+
+/* tiles + meters */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px}
+.tile{background:var(--card);border:1.5px solid #A9C9A5;border-radius:12px;padding:6px 8px}
+.tile span{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile b{font-family:var(--display);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.tile.warn{border-color:#E3A89F}
+.tile.warn b{color:var(--red)}
+.flash{animation:flash .9s}
+@keyframes flash{30%{background:var(--gold-2)}}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .9s cubic-bezier(.3,.8,.3,1)}
+
+/* tablet + scale */
+.tablet{margin:10px auto;width:78%;background:#C9A178;border-radius:18px;padding:12px 14px;color:#4A3018;font-family:var(--display);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);position:relative;text-align:center}
+.tablet small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.tablet b{font-size:18px}
+.stamp{position:absolute;right:8px;top:50%;transform:translateY(-50%) rotate(-12deg) scale(2.5);opacity:0;border:3px solid var(--red);color:var(--red);font-weight:700;padding:2px 8px;border-radius:8px;font-size:14px;letter-spacing:.08em;background:rgba(255,255,255,.5);transition:all .35s cubic-bezier(.3,1.6,.5,1)}
+.stamp.on{transform:translateY(-50%) rotate(-12deg) scale(1);opacity:1}
+.beam{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+
+/* talk show caption */
+.caption{margin:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.5;min-height:96px}
+.caption .who{display:block;font-family:var(--display);font-weight:600;font-size:12px;color:var(--muted)}
+.caption .seg{border-radius:6px;padding:1px 2px;transition:background .2s}
+.caption .seg.live{background:var(--gold-2)}
+.caption .seg.picked{background:var(--red-2);text-decoration:line-through;text-decoration-color:var(--red)}
+.caption .seg.truth{background:var(--green-2)}
+.caption button.seg{border:0;background:var(--card-2);font-size:16px;padding:1px 4px;margin:1px 0}
+.ctrl{display:flex;justify-content:space-between;align-items:center;padding:0 12px 10px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.ctrl button{border:0;background:transparent;font-weight:700;font-size:13px}
+.onair{animation:onair 1.4s infinite}
+@keyframes onair{50%{opacity:.35}}
+
+/* ledger */
+.ledger{margin:10px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ledger .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card-2);font-family:var(--display);font-weight:600;font-size:13px}
+.ledger .cols{display:grid;grid-template-columns:1fr 1fr}
+.ledger .colm{min-height:92px;padding:8px;border-right:2px solid var(--ink);display:flex;flex-direction:column;gap:6px;transition:background .2s}
+.ledger .colm:last-child{border-right:0}
+.ledger .colm h4{margin:0;font-family:var(--display);font-weight:600;font-size:13px;text-align:center;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.ledger .colm.ready{background:var(--gold-2);cursor:pointer}
+.chip{border:1.5px solid var(--line-2);background:#fff;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;text-align:left;line-height:1.25}
+.chip small{display:block;font-weight:400;color:var(--muted)}
+.chip.sel{border-color:var(--gold);background:var(--gold-2);transform:translateY(-2px)}
+.chip.right{border-color:var(--green);background:var(--green-2)}
+.chip.wrong{border-color:var(--red);background:var(--red-2)}
+.chips{display:grid;gap:6px}
+.counter{font-family:var(--display);font-variant-numeric:tabular-nums}
+
+/* map grid */
+.map{margin:10px;display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;font-size:12px}
+.map .h{font-family:var(--display);font-weight:600;font-size:12px;text-align:center;align-self:end;padding:4px}
+.map .rh{font-family:var(--display);font-weight:600;font-size:12px;display:grid;place-items:center;background:var(--card);border-radius:10px;border:1px solid var(--line)}
+.map .cell{min-height:84px;background:#fff;border:1.5px dashed var(--line-2);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;transition:background .2s}
+.map .cell.ready{background:var(--gold-2);border-color:var(--gold);cursor:pointer}
+.map .cell.glow{box-shadow:0 0 0 3px var(--purple);background:var(--purple-2)}
+.map .chip{font-size:12px;padding:5px 7px}
+
+/* gauges */
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 10px 0}
+.gauge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center}
+.gauge span{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.gauge b{font-family:var(--display);font-size:17px;font-variant-numeric:tabular-nums}
+.needle{transition:transform 1.1s cubic-bezier(.3,1.2,.4,1);transform-origin:50px 50px}
+.lever{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px}
+.lever button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-size:13px;font-weight:700;line-height:1.2}
+.lever button.sel{border-color:var(--ink);background:var(--ink);color:#fff}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tri button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;font-size:13px;font-weight:700}
+.tri button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tri button.right{background:var(--green);color:#fff;border-color:var(--green)}
+.tri button.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+.predrow{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px;align-items:center}
+@media (max-width:400px){.predrow{grid-template-columns:1fr}}
+
+/* wallet */
+.wallet{margin:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.wallet .ln{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.wallet .ln b{font-family:var(--display);text-align:right;font-variant-numeric:tabular-nums}
+
+/* swipe */
+.deck{position:relative;height:250px;margin:14px}
+.swcard{position:absolute;inset:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center;font-family:var(--display);font-size:19px;font-weight:600;line-height:1.3;box-shadow:0 6px 0 var(--line);touch-action:none;user-select:none;transition:transform .35s ease, opacity .35s}
+.swcard.back{transform:scale(.95) translateY(10px);opacity:.7}
+.swcard .tag{position:absolute;top:14px;font-size:14px;letter-spacing:.1em;padding:3px 10px;border-radius:8px;border:2.5px solid;opacity:0}
+.swcard .tag.l{left:14px;color:var(--red);border-color:var(--red)}
+.swcard .tag.r{right:14px;color:var(--green);border-color:var(--green)}
+.swcard small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700}
+
+/* debate */
+.scale5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.scale5 button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;font-size:12px;font-weight:700;line-height:1.15}
+.scale5 button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chipset{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chipset button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+.chipset button.sel{background:var(--gold);border-color:var(--gold)}
+
+/* results */
+.big{font-family:var(--display);font-weight:700;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.tilesR{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tileR{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tileR b{display:block;font-family:var(--display);font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.tileR span{font-size:13px;color:var(--muted)}
+.up{color:var(--green)}.down{color:var(--red)}
+.bars{display:grid;gap:12px}
+.bar-row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:12px;align-items:center}
+@media (max-width:600px){.bar-row{grid-template-columns:1fr;gap:4px}}
+.bar-row .lab{font-size:14px;font-weight:700}
+.track{display:grid;gap:4px}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}
+.hbar .bg{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.hbar .fill{height:100%;border-radius:6px}
+.hbar .v{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg3{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;background:var(--card);flex-wrap:wrap}
+.seg3 button{border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;font-family:var(--display)}
+.seg3 button.sel{background:var(--green);color:#fff}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--card-2);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--card-2)}
+.empty{text-align:center;padding:32px 18px;border:1.5px dashed var(--line-2);border-radius:16px}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:640px){.detail-grid{grid-template-columns:1fr}}
+.steps{margin:0;padding-left:18px;font-size:13px}
+.steps li{margin-bottom:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="col"><div class="card stack"><span class="eyebrow">LSE workshop</span><h1>Where does money come from?</h1><p class="muted">Loading…</p></div></div>
+</div>
+<script>
+/* ================================================================== SETTINGS
+   Paste the Web app URL from Google Apps Script between the quotes below.
+   It looks like https://script.google.com/macros/s/XXXXXXXX/exec          */
+const CONFIG = { SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyLbosMo315rk7gIlyPsB3xJxq-zwLqggqMXnUyKxgjhkJIOtEscjxNOu_wSfTAEYnQ/exec" };
+/* ================================================================== */
+CONFIG.SCRIPT_URL = String(CONFIG.SCRIPT_URL || "").trim();
+const CONNECTED = /^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[^/]+\/exec/.test(CONFIG.SCRIPT_URL);
+/* =====================================================================
+   ART — flat characters and scenes (all strings are our own constants)
+   ===================================================================== */
+const PEOPLE = {
+  ana:   { name:"Ana",   role:"Baker",          skin:"#B97A55", hair:"#2A1B12", style:"bun",   shirt:"#D9734A", bg:"#F3D9C6" },
+  bob:   { name:"Bob",   role:"Cobbler",        skin:"#EDC09C", hair:"#6B4A2E", style:"short", shirt:"#5D7F9E", bg:"#D9E3EC", beard:true },
+  enlil: { name:"Enlil", role:"Farmer",         skin:"#A8714B", hair:"#1E140E", style:"curly", shirt:"#C9A15A", bg:"#EFE1BF", beard:true },
+  jon:   { name:"Jon",   role:"TV host",        skin:"#F0C7A4", hair:"#3B2A1E", style:"short", shirt:"#2F3E5C", bg:"#DCE2EE", glasses:true },
+  priya: { name:"Priya", role:"Guest",          skin:"#9C6544", hair:"#1A1210", style:"long",  shirt:"#C8463A", bg:"#F4D5CF" },
+  rex:   { name:"Rex",   role:"Crypto founder", skin:"#E9BB94", hair:"#C9A04E", style:"quiff", shirt:"#7A5BA8", bg:"#E5DDF3", shades:true },
+  maya:  { name:"Maya",  role:"Saver",          skin:"#7A4E33", hair:"#120C09", style:"bob",   shirt:"#3E7A4A", bg:"#D7E8D3" },
+  ines:  { name:"Inês",  role:"Potter",         skin:"#D9A07A", hair:"#4A2A18", style:"long",  shirt:"#B65A2C", bg:"#F3DCCB" },
+  tomas: { name:"Tomás", role:"Customer",       skin:"#C48E68", hair:"#2D2016", style:"short", shirt:"#4C6B5A", bg:"#DCE8E0" },
+  kemi:  { name:"Kemi",  role:"Markets desk",   skin:"#6E4630", hair:"#140E0A", style:"curly", shirt:"#2F3E5C", bg:"#DDE3EA" },
+  sam:   { name:"Sam",   role:"Debater",        skin:"#E2B08C", hair:"#8A5A32", style:"bob",   shirt:"#8C7CF2", bg:"#E8E4FD" },
+};
+let _clip = 0;
+function face(key, size){
+  const p = PEOPLE[key]; const id = "c" + (++_clip);
+  const shade = "rgba(0,0,0,.12)";
+  let back = "", front = "";
+  switch(p.style){
+    case "short": front = `<path d="M32 41 C30 24 42 18 51 19 C62 19 70 26 68 41 C65 33 59 28 50 28 C42 28 36 33 32 41Z" fill="${p.hair}"/>`; break;
+    case "bun":   back = `<circle cx="50" cy="17" r="9" fill="${p.hair}"/>`; front = `<path d="M32 42 C31 25 42 20 50 20 C60 20 70 25 68 42 C64 32 57 28 50 28 C43 28 36 32 32 42Z" fill="${p.hair}"/>`; break;
+    case "long":  back = `<path d="M29 44 C28 20 72 20 71 44 L74 78 L26 78Z" fill="${p.hair}"/>`; front = `<path d="M32 42 C31 24 44 20 52 21 C62 22 70 28 68 42 C62 34 54 29 44 31 C39 32 35 36 32 42Z" fill="${p.hair}"/>`; break;
+    case "bob":   back = `<path d="M29 44 C28 21 72 21 71 44 L71 60 C64 62 36 62 29 60Z" fill="${p.hair}"/>`; front = `<path d="M32 40 C33 25 44 21 51 21 C61 21 69 27 68 40 C60 32 44 31 32 40Z" fill="${p.hair}"/>`; break;
+    case "curly": front = [[36,30,7],[44,24,8],[54,23,8],[63,29,7],[33,38,5],[67,38,5]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${p.hair}"/>`).join(""); break;
+    case "quiff": front = `<path d="M33 40 C30 26 38 15 52 14 C64 13 72 20 66 27 C70 30 70 36 68 41 C63 32 56 29 49 29 C42 29 36 33 33 40Z" fill="${p.hair}"/>`; break;
+  }
+  const beard = p.beard ? `<path d="M36 46 C37 60 45 64 50 64 C55 64 63 60 64 46 C60 52 56 54 50 54 C44 54 40 52 36 46Z" fill="${p.hair}" opacity=".9"/>` : "";
+  const glasses = p.glasses ? `<g fill="none" stroke="#2B2A28" stroke-width="1.6"><circle cx="44" cy="43" r="4.2"/><circle cx="56" cy="43" r="4.2"/><path d="M48.2 43h3.6"/></g>` : "";
+  const shades = p.shades ? `<path d="M38 40h10v5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3Z M52 40h10v5a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3Z" fill="#2B2A28"/><path d="M48 41h4" stroke="#2B2A28" stroke-width="1.5"/>` : "";
+  const eyes = p.shades ? "" : `<circle cx="44" cy="43.5" r="1.9" fill="#2B2A28"/><circle cx="56" cy="43.5" r="1.9" fill="#2B2A28"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size||40}" height="${size||40}" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+  <circle cx="50" cy="50" r="50" fill="${p.bg}"/><g clip-path="url(#${id})">${back}
+  <path d="M12 104 C14 78 31 69 50 69 C69 69 86 78 88 104Z" fill="${p.shirt}"/>
+  <path d="M42 66 h16 l-2 8 h-12Z" fill="${shade}"/>
+  <rect x="43" y="55" width="14" height="16" rx="6" fill="${p.skin}"/>
+  <circle cx="33" cy="45" r="4" fill="${p.skin}"/><circle cx="67" cy="45" r="4" fill="${p.skin}"/>
+  <ellipse cx="50" cy="43" rx="17" ry="19.5" fill="${p.skin}"/>${front}${eyes}${glasses}${shades}
+  <circle cx="40" cy="50" r="3" fill="#E0796B" opacity=".25"/><circle cx="60" cy="50" r="3" fill="#E0796B" opacity=".25"/>
+  <path d="M45.5 51.5 Q50 55 54.5 51.5" fill="none" stroke="#2B2A28" stroke-width="1.6" stroke-linecap="round"/>${beard}</g></svg>`;
+}
+/* place a face inside a scene svg */
+const at = (key, x, y, s) => `<g transform="translate(${x} ${y})">${face(key, s).replace('width="'+s+'" height="'+s+'"', 'width="'+s+'" height="'+s+'"')}</g>`;
+
+const ICON = {
+  bread:`<svg viewBox="0 0 40 40"><path d="M6 22c0-8 6-12 14-12s14 4 14 12v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#D49A55"/><path d="M13 16l3 6M20 14l2 7M27 16l-1 6" stroke="#A86F33" stroke-width="2" stroke-linecap="round"/></svg>`,
+  boot:`<svg viewBox="0 0 40 40"><path d="M12 6h10v17l10 4c3 1 3 6-1 6H9a2 2 0 0 1-2-2l2-8z" fill="#6B4A2E"/><path d="M9 29h24" stroke="#3E2A1A" stroke-width="2.5"/></svg>`,
+  wool:`<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="12" fill="#EDE6DA" stroke="#C9BFAE" stroke-width="2"/><path d="M10 17c6 2 14 2 20 0M9 24c7 3 15 3 22 0M14 11c4 6 5 14 3 21" stroke="#C9BFAE" stroke-width="1.8" fill="none"/></svg>`,
+  silver:`<svg viewBox="0 0 40 40"><path d="M7 28l5-12h16l5 12z" fill="#C7CDD4"/><path d="M12 16h16l-3-5H15z" fill="#E3E7EB"/></svg>`,
+  sack:`<svg viewBox="0 0 40 40"><path d="M14 9h12l-2 5c6 3 9 9 9 14 0 4-3 6-6 6H13c-3 0-6-2-6-6 0-5 3-11 9-14z" fill="#D7B46A"/><path d="M15 14h10" stroke="#A7843E" stroke-width="2"/><path d="M17 24h6M20 21v6" stroke="#A7843E" stroke-width="1.6"/></svg>`,
+  bank:`<svg viewBox="0 0 40 40"><path d="M5 15L20 6l15 9z" fill="#5F86A6"/><rect x="8" y="16" width="24" height="3" fill="#5F86A6"/><g fill="#8EAAC0"><rect x="10" y="20" width="4" height="10"/><rect x="18" y="20" width="4" height="10"/><rect x="26" y="20" width="4" height="10"/></g><rect x="6" y="31" width="28" height="3" fill="#5F86A6"/></svg>`,
+  phone:`<svg viewBox="0 0 40 40"><rect x="12" y="4" width="16" height="32" rx="4" fill="#2B2A28"/><rect x="14" y="8" width="12" height="22" rx="2" fill="#DCE6EE"/><text x="20" y="22" font-size="8" text-anchor="middle" fill="#2F3E5C" font-family="Outfit" font-weight="700">€</text></svg>`,
+  note:`<svg viewBox="0 0 40 40"><rect x="5" y="11" width="30" height="18" rx="3" fill="#9CC3A1"/><circle cx="20" cy="20" r="5" fill="#6FA176"/><text x="20" y="23" font-size="7" text-anchor="middle" fill="#fff" font-family="Outfit" font-weight="700">20</text></svg>`,
+  scroll:`<svg viewBox="0 0 40 40"><rect x="9" y="7" width="22" height="27" rx="3" fill="#F3EBDD" stroke="#C9BFAE" stroke-width="2"/><path d="M13 14h14M13 19h14M13 24h9" stroke="#B3A893" stroke-width="2"/></svg>`,
+  dial:`<svg viewBox="0 0 40 40"><path d="M6 27a14 14 0 0 1 28 0" fill="none" stroke="#C9BFAE" stroke-width="5"/><path d="M6 27a14 14 0 0 1 9-13" fill="none" stroke="#3E7A4A" stroke-width="5"/><path d="M20 27l7-9" stroke="#2B2A28" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  grid:`<svg viewBox="0 0 40 40"><rect x="6" y="6" width="12" height="12" rx="3" fill="#5F86A6"/><rect x="22" y="6" width="12" height="12" rx="3" fill="#3E7A4A"/><rect x="6" y="22" width="12" height="12" rx="3" fill="#8C7CF2"/><rect x="22" y="22" width="12" height="12" rx="3" fill="#E0D9CC"/></svg>`,
+  cards:`<svg viewBox="0 0 40 40"><rect x="8" y="9" width="20" height="26" rx="4" fill="#E0D9CC" transform="rotate(-10 18 22)"/><rect x="13" y="6" width="20" height="26" rx="4" fill="#fff" stroke="#C9BFAE" stroke-width="2"/></svg>`,
+  mic:`<svg viewBox="0 0 40 40"><rect x="15" y="5" width="10" height="18" rx="5" fill="#2B2A28"/><path d="M10 19a10 10 0 0 0 20 0M20 29v6M14 35h12" stroke="#2B2A28" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+  pen:`<svg viewBox="0 0 40 40"><path d="M8 32l4-11L27 6l7 7-15 15z" fill="#E2B33C"/><path d="M8 32l4-11 7 7z" fill="#F3D9A2"/></svg>`,
+  tv:`<svg viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="20" rx="3" fill="#2F3E5C"/><circle cx="31" cy="13" r="2" fill="#C63C32"/><path d="M14 34h12M20 29v5" stroke="#2F3E5C" stroke-width="2.5"/></svg>`,
+};
+const icon = (k, s) => ICON[k].replace("<svg ", `<svg width="${s||28}" height="${s||28}" aria-hidden="true" `);
+
+const SCENE = {
+  village(){ return `<svg viewBox="0 0 400 170">
+    <rect width="400" height="170" fill="#EDE3D1"/><circle cx="330" cy="38" r="18" fill="#F1C766"/>
+    <path d="M0 120 C80 96 150 104 220 112 C290 120 340 100 400 106 V170 H0Z" fill="#CFD8B6"/>
+    <path d="M0 140 C90 126 170 134 260 140 C320 144 360 136 400 138 V170 H0Z" fill="#B9C79C"/>
+    <g><rect x="40" y="70" width="90" height="62" fill="#E8D2B0"/><path d="M32 72 L85 40 L138 72Z" fill="#B65A2C"/><rect x="74" y="98" width="22" height="34" fill="#8A5A3A"/>
+      <rect x="44" y="76" width="82" height="10" fill="#F3EBDD"/><text x="85" y="84.5" font-size="8" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#8A5A3A">BAKERY</text></g>
+    <g><rect x="270" y="74" width="86" height="58" fill="#DCCFB8"/><path d="M262 76 L313 46 L364 76Z" fill="#5D7F9E"/><rect x="302" y="100" width="22" height="32" fill="#5A4A3A"/>
+      <rect x="274" y="80" width="78" height="10" fill="#F3EBDD"/><text x="313" y="88.5" font-size="8" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#5A4A3A">COBBLER</text></g>
+    ${at("ana",142,84,46)}${at("bob",214,84,46)}
+    <g id="vq" opacity="0"><circle cx="200" cy="70" r="14" fill="#fff"/><text x="200" y="76" font-size="18" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#C63C32">?</text></g>
+  </svg>`; },
+  temple(){ return `<svg viewBox="0 0 400 150">
+    <rect width="400" height="150" fill="#EFE3CC"/><circle cx="70" cy="34" r="16" fill="#F1C766"/>
+    <path d="M0 126 H400 V150 H0Z" fill="#D8C39B"/>
+    <g fill="#C9A475"><rect x="150" y="100" width="150" height="26"/><rect x="170" y="78" width="110" height="22" fill="#D2B083"/><rect x="190" y="58" width="70" height="20"/><rect x="210" y="42" width="30" height="16" fill="#D2B083"/></g>
+    <path d="M216 126 v-26 h18 v26" fill="#8E6A40"/>
+    <g><path d="M335 126 c0-30 4-48 6-58" stroke="#8A6A3A" stroke-width="5" fill="none"/><path d="M341 68 c-14-6-26-2-34 6 M341 68 c10-12 26-12 34-6 M341 68 c-4-14 2-24 10-28 M341 68 c-12-10-14-22-8-30" stroke="#6F8F4E" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+    ${at("enlil",40,80,50)}
+  </svg>`; },
+  studio(){ return `<svg viewBox="0 0 400 168">
+    <rect width="400" height="168" fill="#E3E7EE"/><rect x="0" y="0" width="400" height="22" fill="#2F3E5C"/>
+    <g class="onair"><rect x="164" y="4" width="72" height="14" rx="4" fill="#C63C32"/><text x="200" y="14.5" font-size="9" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#fff" letter-spacing="1.5">ON AIR</text></g>
+    <rect x="128" y="34" width="144" height="56" rx="6" fill="#C9D3E2"/><text x="200" y="66" font-size="13" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#5F86A6" letter-spacing="1">MONEY TALK</text>
+    <path d="M60 150 h280 l-14-26 h-252z" fill="#8C7CF2"/><rect x="60" y="150" width="280" height="8" fill="#6F5FD0"/>
+    ${at("jon",70,64,64)}${at("priya",266,64,64)}
+    <rect x="170" y="128" width="60" height="6" rx="3" fill="#F3EBDD"/><path d="M182 134 l-8 22 M218 134 l8 22" stroke="#D3CABB" stroke-width="4"/>
+  </svg>`; },
+  bank(){ return `<svg viewBox="0 0 400 110">
+    <rect width="400" height="110" fill="#DCE6EE"/><path d="M0 96 H400 V110 H0Z" fill="#C7D6E3"/>
+    <path d="M120 40 L200 10 L280 40Z" fill="#5F86A6"/><rect x="126" y="40" width="148" height="8" fill="#5F86A6"/>
+    <text x="200" y="35" font-size="9" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#fff" letter-spacing="1.5">RIVERSIDE BANK</text>
+    <g fill="#F3EBDD">${[140,166,192,218,244].map(x=>`<rect x="${x}" y="50" width="12" height="40"/>`).join("")}</g>
+    <rect x="120" y="90" width="160" height="7" fill="#5F86A6"/>
+    <g id="bankguest"></g>
+  </svg>`; },
+  market(){ return `<svg viewBox="0 0 400 150">
+    <rect width="400" height="150" fill="#F2E4D2"/><rect x="0" y="120" width="400" height="30" fill="#D9C4A6"/>
+    <g>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${110+i*25} 34 h25 v18 a12.5 12.5 0 0 1 -25 0z" fill="${i%2?'#F3EBDD':'#B65A2C'}"/>`).join("")}</g>
+    <rect x="110" y="30" width="200" height="6" fill="#8E4420"/><rect x="116" y="58" width="6" height="64" fill="#8E4420"/><rect x="298" y="58" width="6" height="64" fill="#8E4420"/>
+    <rect x="104" y="96" width="212" height="12" rx="3" fill="#A86F33"/>
+    <g><path d="M140 96 c-2-14 4-20 12-20 s14 6 12 20z" fill="#5F86A6"/><ellipse cx="190" cy="94" rx="20" ry="5" fill="#E2B33C"/><path d="M224 96 c0-12 6-18 10-18 s10 6 10 18z" fill="#3E7A4A"/><path d="M262 96 c-2-10 2-16 9-16 s11 6 9 16z" fill="#C8463A"/></g>
+    ${at("ines",20,70,56)}${at("tomas",326,70,56)}
+    <g id="cloud" opacity="0"><path d="M40 30 a12 12 0 0 1 22-6 a10 10 0 0 1 16 8 h-38z" fill="#9AA6B2"/><path d="M50 40 l-4 10 M60 40 l-4 10 M70 40 l-4 10" stroke="#5F86A6" stroke-width="2.5"/></g>
+  </svg>`; },
+  debate(){ return `<svg viewBox="0 0 400 140">
+    <rect width="400" height="140" fill="#E8E4FD"/><circle cx="200" cy="10" r="90" fill="#DCD6FB"/>
+    <path d="M60 140 v-30 h70 v30z M270 140 v-30 h70 v30z" fill="#8C7CF2"/>
+    ${at("sam",63,46,64)}${at("bob",273,46,64)}
+    <text x="200" y="78" font-size="15" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#5A4BC8">VS</text>
+  </svg>`; },
+};
+
+/* =====================================================================
+   ENGINE — async level player
+   ===================================================================== */
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(props || {})){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "html") el.innerHTML = v;          // only ever our own constants
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of kids.flat(Infinity)){
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const fmtGBP = n => "£" + Math.round(n).toLocaleString("en-GB");
+const fmtEUR = n => "€" + Math.round(n).toLocaleString("en-GB");
+class Abort extends Error {}
+let RUN = null;            // { token, phase, preview, feedback, level, LV, xp }
+let SPEED = 1;
+const AUTO = () => window.__AUTO || null;   // test hook: "correct" | "first"
+
+function token(){ return RUN && RUN.token; }
+function check(t){ if (!RUN || RUN.token !== t) throw new Abort(); }
+function wait(ms){
+  const t = token();
+  return new Promise((res, rej) => setTimeout(() => { if (!RUN || RUN.token !== t) rej(new Abort()); else res(); }, AUTO() ? 2 : ms / SPEED));
+}
+function untilClick(el){ const t = token(); return new Promise((res, rej) => { el.addEventListener("click", () => { if (!RUN || RUN.token !== t) return rej(new Abort()); res(); }, { once:true }); if (AUTO()) setTimeout(() => el.click(), 3); }); }
+
+const P = { stage:null, feed:null, dock:null, xp:null };
+function scrollFeed(){ if (P.feed) P.feed.scrollTop = P.feed.scrollHeight; }
+
+const A = {
+  stage(html){ P.stage.innerHTML = html; },
+  $(sel){ return P.stage.querySelector(sel); },
+  addStage(el){ P.stage.append(el); return el; },
+  clearFeed(){ P.feed.replaceChildren(); },
+  async say(who, text){
+    const p = PEOPLE[who];
+    const bub = h("div",{class:"bub"}, h("span",{class:"who"}, p.name + " · " + p.role), h("span",{class:"typing"}, h("i"),h("i"),h("i")));
+    const row = h("div",{class:"msg"}, h("span",{class:"av", html:face(who, 34)}), bub);
+    P.feed.append(row); scrollFeed();
+    await wait(Math.min(1500, 450 + text.length * 13));
+    bub.lastChild.replaceWith(document.createTextNode(text)); scrollFeed();
+    await wait(Math.min(1700, 500 + text.length * 16));
+  },
+  async narr(text){
+    P.feed.append(h("div",{class:"narr"}, text)); scrollFeed();
+    await wait(Math.min(2200, 700 + text.length * 18));
+  },
+  mine(text){ P.feed.append(h("div",{class:"mine"}, text)); scrollFeed(); },
+  dock(...els){ P.dock.replaceChildren(...els); },
+  async tap(label){
+    const b = h("button",{class:"btn full"}, label || "Continue");
+    A.dock(b); b.focus({preventScroll:true});
+    await untilClick(b); A.dock();
+  },
+  record(id, data){ RUN.LV[id] = data; },
+  addXP(n){ RUN.xp += n; if (P.xp){ P.xp.textContent = "⚡ " + RUN.xp + " XP"; P.xp.classList.remove("bump"); void P.xp.offsetWidth; P.xp.classList.add("bump"); } },
+
+  /* scored or story choice */
+  async choose(id, prompt, options, o){
+    o = o || {};
+    const scored = o.correct != null;
+    const t = token();
+    const pick = await new Promise((res, rej) => {
+      const btns = options.map((txt, i) => h("button",{class:"opt", onclick:()=>{ if (!RUN || RUN.token !== t) return rej(new Abort()); btns.forEach(b => b.disabled = true); btns[i].classList.add("sel"); res(i); }}, txt));
+      const wrap = o.row ? h("div",{class:"opt-row"}, btns) : h("div",{class:"stack", style:"gap:8px"}, btns);
+      A.dock(prompt ? h("p",{class:"q"}, prompt) : null, wrap);
+      if (AUTO()) setTimeout(() => btns[AUTO() === "correct" && scored ? o.correct : 0].click(), 3);
+    });
+    check(t);
+    const s = scored ? (pick === o.correct ? 1 : 0) : undefined;
+    A.record(id, { c:pick, t:options[pick], s });
+    A.dock(); A.mine(options[pick]);
+    if (scored) await A.feedback(s, o.explain);
+    return pick;
+  },
+
+  /* feedback sheet — full in round 2 / preview, brief in round 1 */
+  async feedback(s, explain){
+    if (!RUN.feedback){
+      const n = h("div",{class:"narr"}, "Answer locked in"); P.feed.append(n); scrollFeed();
+      await wait(500); return;
+    }
+    const good = s >= 1, part = s > 0 && s < 1;
+    const gain = Math.round(15 * s);
+    if (gain) A.addXP(gain);
+    const sheet = h("div",{class:"sheet " + (good ? "good" : part ? "neutral" : "bad")},
+      h("h3",{}, good ? "Well done!" : part ? "Partly there" : "Not quite", gain ? h("span",{class:"gain"}, "⚡ +" + gain + " XP") : null),
+      explain ? h("p",{}, explain) : null);
+    const b = h("button",{class:"btn full" + (good ? "" : part ? "" : " orange")}, "Continue");
+    A.dock(sheet, b);
+    if (!good && !part) P.dock.classList.add("shake"), setTimeout(() => P.dock.classList.remove("shake"), 400);
+    await untilClick(b); A.dock();
+  },
+
+  /* animate a number inside an element */
+  async count(el, from, to, fmt, ms){
+    const steps = AUTO() ? 1 : 24; const dur = (ms || 900) / SPEED;
+    for (let i = 1; i <= steps; i++){ el.textContent = fmt(from + (to - from) * (i / steps)); await wait(dur / steps); }
+  },
+};
+
+function levelScore(ans){
+  if (!ans || typeof ans !== "object") return null;
+  const vals = Object.values(ans).filter(v => v && typeof v.s === "number").map(v => v.s);
+  return vals.length ? vals.reduce((a,b) => a + b, 0) / vals.length : null;
+}
+
+/* =====================================================================
+   LEVELS
+   ===================================================================== */
+const LEVELS = [
+
+/* ---------------------------------------------------------------- 1 */
+{ id:"L1", phase:"02 · Engage", fmt:"Interactive conversation", tag:"Illustrative village", title:"Bread for boots", short:"Barter vs. owing", icon:"bread",
+  blurb:"Two neighbours, one problem. How do you trade when the other person doesn't want what you've got?",
+  art(){ return SCENE.village(); },
+  async play(){
+    A.stage(SCENE.village());
+    await A.say("ana", "Bob, my boots have a hole in them. A week of bread for a new pair?");
+    await A.say("bob", "I'd love to, Ana, but I've got more bread than I can eat. What I really need is wool.");
+    A.$("#vq").setAttribute("opacity", "1");
+    await A.narr("Textbooks call this the double coincidence of wants: for a swap, each of you has to want what the other has.");
+    const c1 = await A.choose("d1", "What's Ana's best move?", [
+      "Nothing. No trade can happen until someone invents coins",
+      "Bob makes the boots now, and Ana owes him. She repays later, in whatever he needs",
+      "Ana spends the week hunting for a wool trader who wants bread",
+    ], { correct:1, explain:"Historians and anthropologists find that early communities mostly traded on trust and obligations: give now, repay later, often in a different form. No society has been documented running on on-the-spot barter as its everyday system." });
+    A.$("#vq").setAttribute("opacity", "0");
+    if (c1 === 1) await A.say("bob", "Deal. You owe me one. I'll come by when the lambing season starts.");
+    else await A.say("bob", "Honestly, Ana, don't bother. Just owe me, and pay me back when you can.");
+    await A.say("ana", "Thanks! Mind you, there are forty families here now. Keeping track of who owes who is getting messy.");
+    await A.choose("d2", "How could the village keep track of all these debts?", [
+      "Everyone tries hard to remember",
+      "Write each debt down in one shared unit, like measures of silver",
+      "Ban borrowing between neighbours",
+    ], { correct:1, explain:"A shared unit lets very different debts (bread, boots, wool, labour) be measured, compared and recorded. That's a unit of account, and some of the earliest written evidence of money is exactly these records." });
+    const rows = [["Ana","Bob","2 shekels"],["Bob","Enlil","1 shekel"],["Enlil","the temple","10 shekels"]];
+    A.stage(`<div class="ledger" style="margin:14px"><div class="hd"><span>Village debt record</span><span class="muted" style="font-weight:600">in shekels of silver</span></div>
+      <div style="padding:8px 12px;display:grid;gap:6px">${rows.map((r,i)=>`<div style="display:flex;justify-content:space-between;animation:pop .4s ${i*0.35}s both;font-size:15px"><span><b>${r[0]}</b> owes <b>${r[1]}</b></span><span class="counter">${r[2]}</span></div>`).join("")}</div></div>`);
+    await A.narr("The village starts writing every debt down in the same unit: shekels of silver.");
+    await A.tap("Finish level");
+  } },
+
+/* ---------------------------------------------------------------- 2 */
+{ id:"L2", phase:"03 · Apply", fmt:"Real-world scenario", tag:"Ancient Mesopotamia", title:"The temple scribe", short:"Measuring vs. paying", icon:"scroll",
+  blurb:"You keep the temple's records. A farmer owes silver, but he's brought something else.",
+  art(){ return SCENE.temple(); },
+  async play(){
+    A.stage(SCENE.temple() + `<div class="tablet" id="tab"><small>Temple record</small><b>Enlil, farmer</b><div>owes 10 shekels of silver</div><span class="stamp" id="stamp">SETTLED</span></div>`);
+    await A.narr("You're the scribe at a temple in ancient Mesopotamia, long before coins. The harvest is in.");
+    await A.say("enlil", "Greetings, scribe. I've come about my debt. I have no silver, but I've brought barley. Plenty of it.");
+    const c1 = await A.choose("d1", "What do you do?", [
+      "Turn him away. The tablet says silver",
+      "Accept barley worth 10 shekels",
+      "Cancel the debt and send him home",
+    ], { correct:1, explain:"Clay tablets show debts measured in silver could be settled in barley or other goods, where the agreement allowed. Silver set the size of the debt; it didn't have to be what was handed over." });
+    if (c1 !== 1) await A.say("enlil", "Please, scribe. The temple accepts barley from everyone else.");
+    // ----- scale widget
+    A.stage(`<div style="padding:10px 12px 0;display:flex;justify-content:space-between;align-items:center"><span class="eyebrow orange">Today's price list</span><span class="pill">1 sack of barley = 2 shekels</span></div>
+      <svg viewBox="0 0 320 170" style="max-height:200px">
+        <rect x="155" y="40" width="10" height="100" fill="#8A6A3A"/><path d="M120 150 h80 l-10 -12 h-60z" fill="#8A6A3A"/>
+        <g id="beam" style="transform-box:view-box;transform-origin:160px 40px"><rect x="50" y="36" width="220" height="8" rx="4" fill="#A9814A"/></g>
+        <g id="panL"><path d="M60 44 l-18 52 M60 44 l18 52" stroke="#A9814A" stroke-width="2"/><path d="M34 96 h52 a26 10 0 0 1 -52 0z" fill="#C9A475"/>
+          <g transform="translate(40 66)">${icon("silver",40)}</g><text x="60" y="122" font-size="11" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#4A463E">10 shekels owed</text></g>
+        <g id="panR"><path d="M260 44 l-18 52 M260 44 l18 52" stroke="#A9814A" stroke-width="2"/><path d="M234 96 h52 a26 10 0 0 1 -52 0z" fill="#C9A475"/>
+          <g id="sacks"></g><text id="sacklab" x="260" y="122" font-size="11" text-anchor="middle" font-family="Outfit" font-weight="700" fill="#4A463E">0 sacks</text></g>
+      </svg>`);
+    let n = 0;
+    const draw = () => {
+      const ang = Math.max(-14, Math.min(14, (n * 2 - 10) * 2.2));
+      A.$("#beam").style.transform = `rotate(${ang}deg)`;
+      const dy = 110 * Math.sin(ang * Math.PI / 180);
+      A.$("#panL").style.transform = `translateY(${-dy}px)`; A.$("#panR").style.transform = `translateY(${dy}px)`;
+      A.$("#panL").style.transition = A.$("#panR").style.transition = "transform .6s cubic-bezier(.3,1.4,.5,1)";
+      A.$("#sacks").innerHTML = Array.from({length:n}, (_,i) => `<g transform="translate(${236 + (i%3)*16} ${70 - Math.floor(i/3)*14})">${icon("sack",20)}</g>`).join("");
+      A.$("#sacklab").textContent = n + (n === 1 ? " sack" : " sacks");
+      cnt.textContent = n;
+    };
+    await A.narr("Load the scale with barley until Enlil's debt is exactly covered.");
+    const cnt = h("b",{class:"counter",style:"font-size:28px;min-width:40px;text-align:center"}, "0");
+    const minus = h("button",{class:"btn ghost",style:"width:56px","aria-label":"Remove a sack", onclick:()=>{ if (n > 0){ n--; draw(); } }}, "−");
+    const plus = h("button",{class:"btn ghost",style:"width:56px","aria-label":"Add a sack", onclick:()=>{ if (n < 9){ n++; draw(); } }}, "+");
+    const lock = h("button",{class:"btn full orange"}, "Lock it in");
+    A.dock(h("p",{class:"q"}, "How many sacks?"), h("div",{class:"row",style:"justify-content:center;gap:18px"}, minus, cnt, plus), lock);
+    draw();
+    if (AUTO()) { n = AUTO() === "correct" ? 5 : 3; draw(); }
+    await untilClick(lock);
+    A.mine(n + " sacks of barley");
+    A.record("d2", { c:n, t:n + " sacks", s: n === 5 ? 1 : 0 });
+    await A.feedback(n === 5 ? 1 : 0, "10 shekels ÷ 2 shekels per sack = 5 sacks. The shekel measured the debt; the barley paid it.");
+    A.stage(SCENE.temple() + `<div class="tablet"><small>Temple record</small><b>Enlil, farmer</b><div>owes 10 shekels of silver</div><span class="stamp" id="stamp">SETTLED</span></div>`);
+    await wait(150); A.$("#stamp").classList.add("on");
+    await A.narr("Debt settled. Not a single shekel of silver changed hands.");
+    await A.choose("d3", "So what job was the shekel doing here?", [
+      "Medium of exchange: it was handed over to pay",
+      "Unit of account: it measured and recorded what was owed",
+      "Store of value: Enlil was saving it up",
+    ], { correct:1, explain:"The big idea of Part 1: money began as a tool for measuring and recording debt. The unit of account came first; what people actually handed over could be almost anything." });
+  } },
+
+/* ---------------------------------------------------------------- 3 */
+{ id:"L3", phase:"04 · Challenge", fmt:"Find the flaw", tag:"Money Talk, live", title:"Spot the slip", short:"Find the flaw", icon:"tv",
+  blurb:"Two guests, two confident claims. Hit Flaw the moment you hear something wrong.",
+  art(){ return SCENE.studio(); },
+  async play(){
+    A.stage(SCENE.studio() + `<div class="caption" id="cap"></div><div class="ctrl"><button id="rw">↺ Rewind</button><button id="sp">${SPEED}x</button><button id="pz">❚❚ Pause</button></div>`);
+    await A.narr("You're producing a live money show. When a guest says something false, hit Flaw. Timing matters.");
+    await flawRound("d1", "jon", ["Money has a long history.", "Before coins existed,", "every trade had to be an instant swap of goods,", "and some debts were recorded on clay tablets."], 2,
+      "No whole economy has been documented running on instant swaps. People used credit and obligations, and Mesopotamian tablets recorded debts long before coins.");
+    await A.narr("Next guest. Same rules.");
+    await flawRound("d2", "priya", ["When your bank approves a £10,000 loan,", "it takes £10,000 out of other customers' savings", "and puts it in your account.", "From then on, you owe the bank £10,000."], 1,
+      "Nobody's savings are touched. The bank creates a brand-new £10,000 deposit for you, and records the loan you owe it. Loans create deposits.");
+  } },
+
+/* ---------------------------------------------------------------- 4 */
+{ id:"L4", phase:"01 · Introduce", fmt:"Concept builder", tag:"Riverside Bank", title:"Where does a loan come from?", short:"Loans create deposits", icon:"pen",
+  blurb:"Ana's café is booming and the bank says yes. Build the bank's books and watch what happens to the money supply.",
+  art(){ return SCENE.bank(); },
+  async play(){
+    A.stage(`<div class="ledger"><div class="hd"><span>Riverside Bank · balance sheet</span><span>Ana's loan</span></div>
+      <div class="cols"><div class="colm" id="colA"><h4>Assets <span class="muted" style="font-weight:400">· owed to the bank</span></h4></div><div class="colm" id="colL"><h4>Liabilities <span class="muted" style="font-weight:400">· owed by the bank</span></h4></div></div></div>
+      <div style="margin:0 10px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;font-weight:700">Money in bank accounts across the economy</span><b class="counter" id="m2" style="font-size:20px">£2,000,000</b></div>`);
+    await A.narr("Riverside Bank has just approved a £10,000 loan for Ana's café. Two entries appear on its books at once.");
+    const items = [
+      { t:"Loan to Ana · +£10,000", sub:"Ana owes the bank", col:"A" },
+      { t:"Ana's deposit · +£10,000", sub:"The bank owes Ana", col:"L" },
+    ];
+    const placed = {}; let sel = null;
+    const chips = items.map((it, i) => h("button",{class:"chip", onclick:e=>{ e.stopPropagation(); if (sel != null && sel !== i && placed[i]){ placed[sel] = placed[i]; sel = null; } else sel = sel === i ? null : i; refresh(); }}, it.t, h("small",{}, it.sub)));
+    const colA = A.$("#colA"), colL = A.$("#colL");
+    const put = col => { if (sel == null) return; placed[sel] = col; sel = null; refresh(); };
+    colA.addEventListener("click", () => put("A")); colL.addEventListener("click", () => put("L"));
+    const checkBtn = h("button",{class:"btn full", disabled:true}, "Check");
+    const pool = h("div",{class:"chips"});
+    const refresh = () => {
+      chips.forEach((c, i) => { c.classList.toggle("sel", sel === i); const target = placed[i] === "A" ? colA : placed[i] === "L" ? colL : pool; if (c.parentNode !== target) target.append(c); });
+      colA.classList.toggle("ready", sel != null); colL.classList.toggle("ready", sel != null);
+      checkBtn.disabled = Object.keys(placed).length < items.length;
+    };
+    A.dock(h("p",{class:"q"}, "Tap an entry, then tap the column it belongs in"), pool, checkBtn);
+    refresh();
+    if (AUTO()){ items.forEach((it, i) => placed[i] = AUTO() === "correct" ? it.col : "A"); refresh(); }
+    await untilClick(checkBtn);
+    const right = items.map((it, i) => placed[i] === it.col);
+    chips.forEach((c, i) => { c.disabled = true; if (RUN.feedback) c.classList.add(right[i] ? "right" : "wrong"); });
+    colA.classList.remove("ready"); colL.classList.remove("ready");
+    const s = right.filter(Boolean).length / items.length;
+    A.record("d1", { c:placed, t: items.map((it,i) => it.t.split(" ·")[0] + " → " + (placed[i] === "A" ? "Assets" : "Liabilities")).join("; "), s });
+    await A.feedback(s, "The loan is something the bank owns: Ana has to pay it back, so it's an asset. The deposit is something the bank owes: Ana can spend it at any time, so it's a liability. Both appear at the same moment.");
+    const m2 = A.$("#m2");
+    await A.narr("Now watch the money in the economy.");
+    m2.parentNode.classList.add("flash"); await A.count(m2, 2000000, 2010000, fmtGBP, 1100);
+    A.addStage(h("p",{class:"pill green",style:"margin:0 10px 10px"}, "+£10,000 of brand-new money"));
+    await A.choose("d2", "So where did the £10,000 in Ana's account come from?", [
+      "Other customers' savings",
+      "The bank created it by making the loan",
+      "The Bank of England printed it",
+    ], { correct:1, explain:"Loans create deposits. The bank didn't move anyone else's money; it created a new deposit. That's how most money in the economy comes into being." });
+  } },
+
+/* ---------------------------------------------------------------- 5 */
+{ id:"L5", phase:"03 · Apply", fmt:"Real-world scenario", tag:"You run the bank", title:"A day at Riverside Bank", short:"Limits on lending", icon:"bank",
+  blurb:"You decide who gets a loan. Every decision moves your reserves. Can you keep the bank afloat?",
+  art(){ return SCENE.bank(); },
+  async play(){
+    const st = { res:30000, dep:200000, loans:180000 };
+    A.stage(SCENE.bank() + `<div class="tiles"><div class="tile" id="tRes"><span>Reserves</span><b id="vRes">${fmtGBP(st.res)}</b></div><div class="tile" id="tDep"><span>Deposits</span><b id="vDep">${fmtGBP(st.dep)}</b></div><div class="tile" id="tLoan"><span>Loans</span><b id="vLoan">${fmtGBP(st.loans)}</b></div></div>`);
+    const move = async (k, d) => { const map = { res:["#vRes","#tRes"], dep:["#vDep","#tDep"], loans:["#vLoan","#tLoan"] }[k];
+      const from = st[k]; st[k] += d; A.$(map[1]).classList.remove("flash"); void A.$(map[1]).offsetWidth; A.$(map[1]).classList.add("flash");
+      await A.count(A.$(map[0]), from, st[k], fmtGBP, 800); A.$("#tRes").classList.toggle("warn", st.res < 20000); };
+    await A.narr("You're the lending manager at Riverside Bank. Reserves are the bank's own money at the central bank, used to pay other banks.");
+    await A.say("ana", "Hi! I'd like £20,000 for a new oven and kitchen. Sales are up three years running. Here are my accounts.");
+    const c1 = await A.choose("d1", "Ana's loan: £20,000", ["Approve", "Decline"], { row:true, correct:0,
+      explain:"A solid plan and a borrower likely to repay: that's profitable lending. Notice you didn't need anyone's savings first." });
+    if (c1 === 1){ await A.say("ana", "Shame. Northgate Bank just said yes."); await A.narr("You lost a profitable customer. Let's rewind and say you approved it."); }
+    await A.narr("You type £20,000 into Ana's account.");
+    await Promise.all([move("loans", 20000), move("dep", 20000)]);
+    await A.narr("Ana pays her kitchen supplier the £20,000. The supplier banks at Northgate.");
+    await A.choose("d2", "What happens to Riverside's reserves?", [
+      "They fall by £20,000",
+      "Nothing. Only deposits change",
+      "They rise by £20,000",
+    ], { correct:0, explain:"To pay another bank, Riverside sends reserves through the central bank. Lending was easy; honouring the payment is where the limit bites." });
+    await Promise.all([move("dep", -20000), move("res", -20000)]);
+    await A.say("rex", "Rex here. I need £50,000 today for a crypto mining farm. Can't lose. Sign here?");
+    const c3 = await A.choose("d3", "Rex's loan: £50,000", ["Approve", "Decline"], { row:true, correct:1,
+      explain:"Risky borrower, and the moment Rex spends it you'd need £50,000 of reserves. You've got £10,000." });
+    if (c3 === 0){
+      await A.narr("Rex spends it instantly at another bank. You need £50,000 of reserves and have £10,000.");
+      A.$("#tRes").classList.add("warn");
+      await A.narr("You'd have to borrow reserves fast, at a high rate. And if Rex can't repay, your capital takes the loss.");
+    } else {
+      await A.say("rex", "Your loss. I'll try Northgate.");
+      await A.narr("Good call. That payment would have drained reserves you don't have.");
+    }
+    await A.choose("d4", "Why can't Riverside just create the extra reserves it needs?", [
+      "Only the central bank can create reserves",
+      "Reserves have to be backed by gold",
+      "It can. Banks type reserves in, just like deposits",
+    ], { correct:0, explain:"Banks create deposits, not reserves. Reserves are central bank money: a bank can only get more by borrowing them, attracting deposits from other banks, or from the central bank itself." });
+    await A.say("maya", "I'm moving my £40,000 savings over from Northgate. Your rates are better.");
+    await A.choose("d5", "What arrives at Riverside along with Maya's deposit?", [
+      "Nothing else. It's just a number in her account",
+      "£40,000 of reserves from Northgate",
+      "£40,000 in banknotes",
+    ], { correct:1, explain:"Northgate settles the transfer in reserves. That's why banks still compete for savings: not to lend them out, but because they bring reserves and steady funding." });
+    await Promise.all([move("dep", 40000), move("res", 40000)]);
+    await A.narr("Reserves back up to £50,000. Savings didn't fund a loan; they refilled the bank's ability to pay.");
+  } },
+
+/* ---------------------------------------------------------------- 6 */
+{ id:"L6", phase:"03 · Apply", fmt:"Policy simulation", tag:"Central bank markets desk", title:"Steer the reserves", short:"Central bank & rates", icon:"dial",
+  blurb:"Overnight rates have spiked. You control how many reserves are in the system. Predict, act, and watch the economy react.",
+  art(){ return `<div style="padding:12px">${gaugesHTML({on:6,loan:9,lend:-1})}</div>`; },
+  async play(){
+    let v = { on:6, loan:9, lend:-1 };
+    A.stage(`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0"><span class="eyebrow">Markets desk · Quarter 1</span><span class="pill" id="resp" style="background:var(--red-2);color:#7E231C">Reserves: scarce</span></div>${gaugesHTML(v)}
+      <div style="padding:8px 12px 10px;font-size:12px;color:var(--muted);text-align:center">Target for the overnight rate: <b style="color:var(--ink)">4%</b></div>`);
+    await A.say("kemi", "Banks are scrambling for reserves to settle payments. Overnight rates have shot up to 6%. Our target is 4%.");
+    const c1 = await A.choose("d1", "Your move on reserves:", ["Withdraw reserves", "Hold steady", "Add reserves"], { correct:2,
+      explain:"When reserves are scarce, adding more (by lending to banks or buying assets) makes them cheaper to get, which pulls the overnight rate down." });
+    if (c1 !== 2){
+      await A.narr(c1 === 0 ? "Rates jump to 7%. Lending dries up further." : "Nothing changes. Rates stay stuck at 6%.");
+      if (c1 === 0){ setGauges({on:7, loan:10, lend:-2}); await wait(1200); }
+      await A.say("kemi", "That's not working. Let's add reserves instead. But first, call it.");
+    }
+    // prediction
+    const vars = [ { k:"on", t:"Overnight rate", c:"down" }, { k:"loan", t:"Loan rates for households & firms", c:"down" }, { k:"lend", t:"New bank lending", c:"up" } ];
+    const pred = {};
+    const rows = vars.map((vr, i) => {
+      const btns = [["down","↓ Falls"],["same","→ Same"],["up","↑ Rises"]].map(([k, lab]) => h("button",{onclick:()=>{ pred[i] = k; btns.forEach(b => b.classList.toggle("sel", b.dataset.k === k)); go.disabled = Object.keys(pred).length < vars.length; }, "data-k":k}, lab));
+      return { el: h("div",{class:"predrow"}, h("span",{style:"font-weight:700;font-size:14px"}, vr.t), h("div",{class:"tri"}, btns)), btns };
+    });
+    const go = h("button",{class:"btn full", disabled:true}, "Run two quarters");
+    A.dock(h("p",{class:"q"}, "Predict: you add a large batch of reserves"), ...rows.map(r => r.el), go);
+    if (AUTO()){ vars.forEach((vr, i) => rows[i].btns.find(b => b.dataset.k === (AUTO() === "correct" ? vr.c : "same")).click()); }
+    await untilClick(go);
+    const s = vars.filter((vr, i) => pred[i] === vr.c).length / vars.length;
+    A.record("d2", { c:pred, t: vars.map((vr,i) => vr.t + ": " + ({down:"falls",same:"same",up:"rises"}[pred[i]])).join("; "), s });
+    A.dock();
+    A.$("#resp").textContent = "Reserves: plentiful"; A.$("#resp").style.background = "var(--green-2)"; A.$("#resp").style.color = "var(--green-d)";
+    setGauges({ on:4.1, loan:7.4, lend:2.1 });
+    await wait(1400);
+    if (RUN.feedback) rows.forEach((r, i) => r.btns.forEach(b => { b.disabled = true; if (b.dataset.k === vars[i].c) b.classList.add("right"); else if (b.dataset.k === pred[i]) b.classList.add("wrong"); }));
+    await A.feedback(s, "More reserves → cheaper liquidity → lower short-term rates → cheaper loans → more lending, and so more deposit money.");
+    await A.narr("Two years later. Reserves are now plentiful and the overnight rate sits at 4%.");
+    A.$(".eyebrow").textContent = "Markets desk · Year 3"; setGauges({ on:4, loan:7, lend:2 });
+    await A.say("kemi", "A colleague wants to pump in another huge batch of reserves to push rates even lower.");
+    await A.choose("d3", "What happens to the overnight rate?", [
+      "It falls a lot",
+      "It barely moves: banks already have plenty",
+      "It rises",
+    ], { correct:1, explain:"The lever only bites when reserves are scarce. When banks already have ample reserves, adding more needn't cut rates or boost lending." });
+    setGauges({ on:3.95, loan:6.95, lend:2.05 });
+    await A.narr("Overnight rate: 4.00% → 3.95%. Barely a twitch.");
+  } },
+
+/* ---------------------------------------------------------------- 7 */
+{ id:"L7", phase:"05 · Consolidate", fmt:"Money map", tag:"Sort it", title:"Who issues what?", short:"Central bank vs. bank money", icon:"grid",
+  blurb:"Five kinds of money, four boxes. One box will stay empty, and one box is about to get a newcomer.",
+  art(){ return mapHTML(); },
+  async play(){
+    A.stage(mapHTML());
+    await A.narr("Every kind of money has an issuer, and a form. Place each one on the map.");
+    const items = [
+      { t:"£20 banknote", cell:"cp" }, { t:"Reserves", cell:"cd" }, { t:"Balance in your banking app", cell:"bd" },
+      { t:"Your savings account", cell:"bd" }, { t:"A digital euro", cell:"cd" },
+    ];
+    const placed = {}; let sel = null;
+    const chips = items.map((it, i) => h("button",{class:"chip", onclick:e=>{ e.stopPropagation(); if (sel != null && sel !== i && placed[i]){ placed[sel] = placed[i]; sel = null; } else sel = sel === i ? null : i; refresh(); }}, it.t));
+    const cells = ["cp","cd","bp","bd"].map(id => A.$("#" + id));
+    cells.forEach(c => c.addEventListener("click", () => { if (sel == null) return; placed[sel] = c.id; sel = null; refresh(); }));
+    const pool = h("div",{class:"chipset"});
+    const checkBtn = h("button",{class:"btn full", disabled:true}, "Check");
+    const refresh = () => {
+      chips.forEach((c, i) => { c.classList.toggle("sel", sel === i); const target = placed[i] ? A.$("#" + placed[i]) : pool; if (c.parentNode !== target) target.append(c); });
+      cells.forEach(c => c.classList.toggle("ready", sel != null));
+      checkBtn.disabled = Object.keys(placed).length < items.length;
+    };
+    A.dock(h("p",{class:"q"}, "Tap a kind of money, then its box"), pool, checkBtn);
+    refresh();
+    if (AUTO()){ items.forEach((it, i) => placed[i] = AUTO() === "correct" ? it.cell : "bp"); refresh(); }
+    await untilClick(checkBtn);
+    const right = items.map((it, i) => placed[i] === it.cell);
+    chips.forEach((c, i) => { c.disabled = true; if (RUN.feedback) c.classList.add(right[i] ? "right" : "wrong"); });
+    cells.forEach(c => c.classList.remove("ready"));
+    const s = right.filter(Boolean).length / items.length;
+    A.record("d1", { c:placed, t: items.map((it,i) => it.t + " → " + CELLNAME[placed[i]]).join("; "), s });
+    await A.feedback(s, "Banknotes are physical central bank money. Reserves are digital central bank money, but only banks can hold them. Your app balance and savings are commercial bank money. A digital euro would be digital central bank money for everyone.");
+    A.$("#cd").classList.add("glow");
+    await A.choose("d2", "Which box has no money in it at all?", [
+      "Central bank · physical", "Commercial bank · physical", "Commercial bank · digital",
+    ], { correct:1, explain:"Commercial bank money only exists as account balances. There's no physical form of it." });
+  } },
+
+/* ---------------------------------------------------------------- 8 */
+{ id:"L8", phase:"03 · Apply", fmt:"Real-world scenario", tag:"Lisbon, a few years from now", title:"Market day, digital euro", short:"Digital euro in use", icon:"phone",
+  blurb:"Inês sells ceramics at the Saturday market. Her customers want to pay in digital euros. Then the signal drops.",
+  art(){ return SCENE.market(); },
+  async play(){
+    const w = { tw:300, tb:2000, iw:0 };
+    A.stage(SCENE.market() + `<div class="wallet">
+      <div class="ln"><span>Tomás · digital €</span><div class="bar"><i id="bTW" style="width:${w.tw/5}%;background:var(--blue)"></i></div><b id="vTW">${fmtEUR(w.tw)}</b></div>
+      <div class="ln"><span>Tomás · bank acct</span><div class="bar"><i id="bTB" style="width:${w.tb/40}%"></i></div><b id="vTB">${fmtEUR(w.tb)}</b></div>
+      <div class="ln"><span>Inês · digital €</span><div class="bar"><i id="bIW" style="width:0%;background:var(--blue)"></i></div><b id="vIW">${fmtEUR(0)}</b></div>
+      <div style="font-size:11px;color:var(--muted)">Illustrative numbers. The real holding limit hasn't been set.</div></div>`);
+    const setW = async (k, val, max, bar, lab) => { const from = w[k]; w[k] = val; A.$(bar).style.width = Math.min(100, val / max * 100) + "%"; await A.count(A.$(lab), from, val, fmtEUR, 700); };
+    await A.narr("Lisbon, a few years from now. Inês sells ceramics at the Saturday market.");
+    await A.say("tomas", "I'll take the big platter. €450, and I'll pay in digital euros.");
+    await A.narr("Tomás has €300 in his digital euro wallet.");
+    await A.choose("d1", "What happens when he pays €450?", [
+      "Declined. It's more than his wallet holds",
+      "€300 from his wallet, €150 topped up from his linked bank account",
+      "He's fined for going over his limit",
+    ], { correct:1, explain:"A linked bank account tops up a payment above the wallet balance. The limit caps what you hold, not what you can spend." });
+    await Promise.all([ setW("tw", 0, 500, "#bTW", "#vTW"), setW("tb", 1850, 4000, "#bTB", "#vTB"), setW("iw", 450, 500, "#bIW", "#vIW") ]);
+    await A.say("ines", "Busy morning! My wallet's already at the holding limit. Can I keep all my takings in digital euros?");
+    await A.choose("d2", "What happens to the money above her limit?", [
+      "It's lost", "It flows into her linked bank account", "It's frozen until next month",
+    ], { correct:1, explain:"Anything above the holding limit is passed automatically to the linked bank account." });
+    await A.choose("d3", "Why have a holding limit at all?", [
+      "To stop too much money leaving bank deposits",
+      "To control what people buy",
+      "Because the euro area could run out of euros",
+    ], { correct:0, explain:"Deposits fund banks (remember Riverside). Limits and zero interest keep the digital euro mainly for payments, so money doesn't drain out of banks, especially in a scare." });
+    A.$("#cloud").setAttribute("opacity", "1");
+    await A.narr("A storm rolls in. Phone signal drops across the market.");
+    await A.say("tomas", "No signal! Can I still pay for these two cups?");
+    await A.choose("d4", "Can Tomás pay in digital euros right now?", [
+      "No. Digital money needs the internet", "Yes, phone to phone, offline",
+    ], { correct:1, explain:"The proposal includes offline payments: value preloaded onto a device and passed device-to-device by secure hardware, without contacting a server each time." });
+    A.addStage(h("div",{class:"row",style:"justify-content:center;gap:4px;padding:0 0 10px"}, h("span",{html:icon("phone",34)}), h("span",{style:"color:var(--orange);font-weight:800;letter-spacing:2px"}, "- - - →"), h("span",{html:icon("phone",34)})));
+    await A.choose("d5", "Who sees the details of that offline payment?", [
+      "The European Central Bank", "Inês's bank", "Only Inês and Tomás",
+    ], { correct:2, explain:"Offline payments are designed to stay between payer and payee, like cash. Loading money onto the device still goes through a provider and its checks. Online payments are not fully anonymous." });
+  } },
+
+/* ---------------------------------------------------------------- 9 */
+{ id:"L9", phase:"05 · Consolidate", fmt:"Myth or fact", tag:"Quick fire", title:"Swipe the myths", short:"Myth or fact", icon:"cards",
+  blurb:"Five claims you'll hear in the wild. Swipe left for myth, right for fact.",
+  art(){ return `<div class="deck" style="height:150px"><div class="swcard" style="font-size:16px">“A £20 note can be swapped for gold.”<small>Myth ← · → Fact</small></div></div>`; },
+  async play(){
+    const cards = [
+      { t:"A £20 note can be swapped at the Bank of England for a fixed amount of gold.", fact:false, why:"Modern pounds don't promise any fixed quantity of gold." },
+      { t:"Most of the money people hold in the UK is bank deposits, not cash.", fact:true, why:"Roughly 97% is bank deposits; notes and coins are a small slice." },
+      { t:"Banks need to collect savings before they can make a loan.", fact:false, why:"Loans create deposits. Savings matter for funding, but they don't have to come first." },
+      { t:"A digital euro would be a new currency with its own exchange rate.", fact:false, why:"A digital euro is a euro: same unit, new form." },
+      { t:"The proposed digital euro would let the issuer restrict what you buy.", fact:false, why:"The project rules out programmable restrictions on the money itself." },
+    ];
+    A.stage(`<div class="deck" id="deck"></div><div style="display:flex;justify-content:space-between;padding:0 18px 12px;font-family:var(--display);font-weight:600;font-size:13px"><span style="color:var(--red)">← Myth</span><span id="ctr" class="muted">1 / ${cards.length}</span><span style="color:var(--green)">Fact →</span></div>`);
+    const deck = A.$("#deck");
+    for (let i = 0; i < cards.length; i++){
+      const c = cards[i];
+      deck.replaceChildren();
+      if (i + 1 < cards.length) deck.append(h("div",{class:"swcard back"}, cards[i+1].t));
+      const tagL = h("span",{class:"tag l"}, "MYTH"), tagR = h("span",{class:"tag r"}, "FACT");
+      const card = h("div",{class:"swcard"}, tagL, tagR, c.t, h("small",{}, "Swipe, or use the buttons"));
+      deck.append(card); A.$("#ctr").textContent = (i + 1) + " / " + cards.length;
+      const t = token();
+      const ans = await new Promise((res, rej) => {
+        let x0 = null, dx = 0;
+        const fling = v => { if (!RUN || RUN.token !== t) return rej(new Abort()); card.style.transform = `translateX(${v ? 140 : -140}%) rotate(${v ? 18 : -18}deg)`; card.style.opacity = "0"; setTimeout(() => res(v), AUTO() ? 1 : 300); };
+        card.addEventListener("pointerdown", e => { x0 = e.clientX; card.setPointerCapture(e.pointerId); card.style.transition = "none"; });
+        card.addEventListener("pointermove", e => { if (x0 == null) return; dx = e.clientX - x0; card.style.transform = `translateX(${dx}px) rotate(${dx/18}deg)`; tagR.style.opacity = Math.max(0, dx/90); tagL.style.opacity = Math.max(0, -dx/90); });
+        card.addEventListener("pointerup", () => { card.style.transition = ""; if (Math.abs(dx) > 80) fling(dx > 0); else { card.style.transform = ""; tagL.style.opacity = tagR.style.opacity = 0; } x0 = null; dx = 0; });
+        A.dock(h("div",{class:"opt-row"}, h("button",{class:"btn red", onclick:()=>fling(false)}, "Myth"), h("button",{class:"btn", onclick:()=>fling(true)}, "Fact")));
+        if (AUTO()) setTimeout(() => fling(AUTO() === "correct" ? c.fact : false), 3);
+      });
+      const ok = ans === c.fact;
+      A.record("d" + (i+1), { c: ans ? 1 : 0, t: (ans ? "Fact" : "Myth") + ": " + c.t, s: ok ? 1 : 0 });
+      if (RUN.feedback){
+        if (ok) A.addXP(5);
+        A.dock(h("div",{class:"sheet " + (ok ? "good" : "bad")}, h("h3",{}, ok ? "Correct" : "Not quite", ok ? h("span",{class:"gain"}, "⚡ +5 XP") : null), h("p",{}, (c.fact ? "Fact. " : "Myth. ") + c.why)));
+        await wait(AUTO() ? 1 : 1900);
+      } else { A.dock(); await wait(250); }
+    }
+    A.dock(); deck.replaceChildren(h("div",{class:"swcard"}, "All five done.", h("small",{}, "")));
+  } },
+
+/* ---------------------------------------------------------------- 10 */
+{ id:"L10", phase:"04 · Challenge", fmt:"Debate arena", tag:"No right answer", title:"Should we be scared of digital money?", short:"Debate", icon:"mic", unscored:true,
+  blurb:"Take a side, pick your strongest argument, and hear the comeback. Then decide whether you've moved.",
+  art(){ return SCENE.debate(); },
+  async play(){
+    A.stage(SCENE.debate());
+    await A.narr("Motion: “We should be scared of digital money.”");
+    const levels = DEBATE_LEVELS;
+    const level = await pickScale("Where do you stand?", levels);
+    A.mine(levels[level]);
+    const reasons = DEBATE_REASONS;
+    const reason = await pickChip("What's the biggest issue for you?", reasons);
+    A.mine(reasons[reason]);
+    const comeback = [
+      "Offline payments are designed to be as private as cash, and online the ECB would only see pseudonymised data. Your bank sees what it sees today.",
+      "The proposal rules out programmable money: no restricting what you buy, no expiry dates. Conditional payments you set up yourself are a different thing.",
+      "Fair, and that's the right worry. So ask: what does the law prohibit, who checks, and what would it take to change the rules?",
+      "That's exactly what holding limits and zero interest are for. Whether they're set at the right level is a real, open question.",
+      "It's meant to sit alongside cash, with a separate law to protect cash acceptance. Keeping cash usable is a separate fight worth having.",
+      "Devil's advocate: scams, outages and inflation don't disappear just because a central bank issues the money.",
+    ][reason];
+    await A.say("bob", comeback);
+    const fin = await pickScale("Has that changed where you stand?", levels, level);
+    A.mine(levels[fin]);
+    A.record("stance", { level, reason, final: fin, t: levels[level] + " → " + levels[fin] + " · " + reasons[reason] });
+    await A.narr(fin === level ? "Holding your ground. Noted." : "You've shifted. Good debaters do.");
+  } },
+
+/* ---------------------------------------------------------------- 11 */
+{ id:"L11", phase:"05 · Consolidate", fmt:"In your own words", tag:"One sentence", title:"What makes something money?", short:"Own words", icon:"pen", unscored:true,
+  blurb:"No marks. Just say it the way you'd explain it to a friend.",
+  art(){ return `<div style="padding:24px;text-align:center"><span>${icon("pen",64)}</span></div>`; },
+  async play(){
+    A.stage(`<div style="padding:22px 18px;text-align:center" class="stack"><span class="eyebrow">Last one</span><h2 style="font-size:24px">In one or two sentences: what makes something money?</h2></div>`);
+    const ta = h("textarea",{id:"own", maxlength:"600", placeholder:"Write your answer…"});
+    const go = h("button",{class:"btn full"}, "Submit");
+    A.dock(ta, go);
+    if (AUTO()) ta.value = "A shared unit people use to measure and settle debts.";
+    await untilClick(go);
+    const txt = ta.value.trim().slice(0, 600);
+    A.record("text", { t: txt });
+    A.dock(); if (txt) A.mine(txt);
+    await A.narr("Thanks. Compare this with what you write in the other round.");
+  } },
+];
+const SCORED_LEVELS = LEVELS.filter(L => !L.unscored);
+const DEBATE_LEVELS = ["Very worried","Somewhat worried","Not sure","Mostly relaxed","Not worried"];
+const DEBATE_REASONS = ["Privacy and surveillance","Control over what I buy","The rules changing later","Banks losing deposits","Losing cash","Nothing much"];
+const CELLNAME = { cp:"Central bank · physical", cd:"Central bank · digital", bp:"Commercial bank · physical", bd:"Commercial bank · digital" };
+
+/* ---------- level helpers ---------- */
+async function flawRound(id, who, segs, flawIdx, explain){
+  const cap = A.$("#cap"); const p = PEOPLE[who];
+  let picked = null, shown = -1, paused = false, restart = false;
+  const flawBtn = h("button",{class:"btn red full", style:"font-size:18px;padding:16px", onclick:()=>{ if (shown >= 0 && picked == null) picked = shown; }}, "Flaw!");
+  A.$("#pz").onclick = () => { paused = !paused; A.$("#pz").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
+  A.$("#rw").onclick = () => { if (picked == null) restart = true; };
+  A.$("#sp").onclick = () => { SPEED = SPEED === 1 ? 2 : 1; A.$("#sp").textContent = SPEED + "x"; };
+  const render = (mode) => {
+    cap.replaceChildren(h("span",{class:"who"}, p.name + " · on air"));
+    segs.forEach((s, i) => {
+      if (mode === "pick") cap.append(h("button",{class:"seg", onclick:()=>{ picked = i; }}, s), " ");
+      else if (i <= shown) cap.append(h("span",{class:"seg" + (i === picked ? " picked" : i === shown && picked == null ? " live" : "") + (mode === "truth" && i === flawIdx ? " truth" : "")}, s), " ");
+    });
+  };
+  A.dock(flawBtn);
+  if (AUTO()) setTimeout(() => { picked = AUTO() === "correct" ? flawIdx : 0; }, 3);
+  outer: while (true){
+    shown = -1; restart = false; render();
+    for (let i = 0; i < segs.length; i++){
+      shown = i; render();
+      const dur = 1500 + segs[i].length * 45;
+      for (let tm = 0; tm < dur; tm += 100){
+        await wait(100);
+        while (paused) await wait(100);
+        if (picked != null) break outer;
+        if (restart) continue outer;
+      }
+    }
+    break;
+  }
+  if (picked == null){
+    A.dock(h("p",{class:"q"}, "Missed it? Tap the part that's wrong."));
+    render("pick");
+    await new Promise((res, rej) => { const t = token(); const iv = setInterval(() => { if (!RUN || RUN.token !== t){ clearInterval(iv); rej(new Abort()); } else if (picked != null){ clearInterval(iv); res(); } }, 80); });
+  }
+  shown = segs.length - 1; render(RUN.feedback ? "truth" : undefined);
+  const s = picked === flawIdx ? 1 : 0;
+  A.record(id, { c:picked, t:"“" + segs[picked] + "”", s });
+  A.dock();
+  await A.feedback(s, explain);
+}
+function gaugesHTML(v){
+  const g = (id, lab, val, min, max, fmt) => {
+    const ang = -90 + (Math.max(min, Math.min(max, val)) - min) / (max - min) * 180;
+    return `<div class="gauge"><svg viewBox="0 0 100 60" style="width:100%;max-width:120px"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="#E0D9CC" stroke-width="9" stroke-linecap="round"/>
+      <g class="needle" id="n_${id}" style="transform:rotate(${ang}deg)"><path d="M50 50 L50 16" stroke="#26241F" stroke-width="3" stroke-linecap="round"/></g><circle cx="50" cy="50" r="5" fill="#26241F"/></svg>
+      <b id="g_${id}">${fmt(val)}</b><span>${lab}</span></div>`;
+  };
+  return `<div class="gauges">${g("on","Overnight rate",v.on,0,10,x=>x.toFixed(2)+"%")}${g("loan","Loan rates",v.loan,0,14,x=>x.toFixed(1)+"%")}${g("lend","Lending growth",v.lend,-4,6,x=>(x>0?"+":"")+x.toFixed(1)+"%")}</div>`;
+}
+function setGauges(v){
+  const spec = { on:[0,10,x=>x.toFixed(2)+"%"], loan:[0,14,x=>x.toFixed(1)+"%"], lend:[-4,6,x=>(x>0?"+":"")+x.toFixed(1)+"%"] };
+  for (const k in v){ const [min,max,fmt] = spec[k]; const n = A.$("#n_" + k), b = A.$("#g_" + k); if (!n) continue;
+    n.style.transform = `rotate(${-90 + (Math.max(min, Math.min(max, v[k])) - min) / (max - min) * 180}deg)`; b.textContent = fmt(v[k]); }
+}
+function mapHTML(){
+  return `<div class="map"><span></span><span class="h">Central bank</span><span class="h">Commercial bank</span>
+    <span class="rh">Physical</span><div class="cell" id="cp"></div><div class="cell" id="bp"></div>
+    <span class="rh">Digital</span><div class="cell" id="cd"></div><div class="cell" id="bd"></div></div>`;
+}
+function pickScale(q, levels, pre){
+  const t = token();
+  return new Promise((res, rej) => {
+    let v = pre != null ? pre : null;
+    const btns = levels.map((l, i) => h("button",{class: v === i ? "sel" : "", onclick:()=>{ v = i; btns.forEach((b, j) => b.classList.toggle("sel", j === i)); go.disabled = false; }}, l));
+    const go = h("button",{class:"btn full", disabled: v == null, onclick:()=>{ if (!RUN || RUN.token !== t) return rej(new Abort()); A.dock(); res(v); }}, "Lock it in");
+    A.dock(h("p",{class:"q"}, q), h("div",{class:"scale5"}, btns), go);
+    if (AUTO()) setTimeout(() => { btns[1].click(); go.click(); }, 3);
+  });
+}
+function pickChip(q, opts){
+  const t = token();
+  return new Promise((res, rej) => {
+    const btns = opts.map((l, i) => h("button",{onclick:()=>{ if (!RUN || RUN.token !== t) return rej(new Abort()); A.dock(); res(i); }}, l));
+    A.dock(h("p",{class:"q"}, q), h("div",{class:"chipset"}, btns));
+    if (AUTO()) setTimeout(() => btns[0].click(), 3);
+  });
+}
+
+/* =====================================================================
+   APP — rounds, saving, home, results, instructor dashboard
+   ===================================================================== */
+async function readJson(res){
+  const txt = await res.text();
+  try { return JSON.parse(txt); }
+  catch(e){ const err = new Error("not_json"); err.code = /<html|<!DOCTYPE/i.test(txt) ? "not_public" : "not_json"; throw err; }
+}
+async function doFetch(url, opts){ try { return await fetch(url, opts); } catch(e){ const err = new Error("network"); err.code = "network"; throw err; } }
+async function api(payload){
+  const res = await doFetch(CONFIG.SCRIPT_URL, { method:"POST", body: JSON.stringify(payload), redirect:"follow" });
+  const j = await readJson(res);
+  if (!j.ok){ const e = new Error(j.error || "error"); e.code = j.error || "error"; throw e; }
+  return j;
+}
+async function apiGet(params){
+  const u = new URL(CONFIG.SCRIPT_URL); for (const k in params) u.searchParams.set(k, params[k]);
+  const res = await doFetch(u.toString(), { redirect:"follow" });
+  const j = await readJson(res);
+  if (!j.ok){ const e = new Error(j.error || "error"); e.code = j.error || "error"; throw e; }
+  return j;
+}
+const LS = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const SS = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k, v); } catch(e){} }, del(k){ try { sessionStorage.removeItem(k); } catch(e){} } };
+const ERRORS = {
+  round_closed:"This round isn't open any more, so your answers weren't accepted. Ask your instructor.",
+  bad_code:"That code is too short. Use at least 3 letters or numbers.",
+  wrong_password:"That password doesn't match the one in the Google Apps Script.",
+  password_not_set:"The live Apps Script still has the password CHANGE-ME. After changing it in Code.gs, publish a new version: Deploy → Manage deployments → pencil icon → Version: New version → Deploy.",
+  not_public:"Google sent back a sign-in page instead of quiz data. In Apps Script, the deployment's “Who has access” must be “Anyone”. Fix it under Deploy → Manage deployments → pencil icon.",
+  not_json:"The Web app URL answered, but not with quiz data. Check that the URL in index.html is the Web app URL ending in /exec.",
+  network:"Couldn't reach the Apps Script. Check your internet connection and that the Web app URL in index.html is copied exactly.",
+  unknown_action:"The Apps Script is reachable but isn't running the quiz code. Paste Code.gs in, save, and publish a new version.",
+};
+const errText = e => ERRORS[e && e.code] || ("The quiz server returned an error" + (e && e.code ? " (" + e.code + ")" : "") + ". Try again.");
+const pct = x => x == null ? "—" : Math.round(x * 100) + "%";
+const deltaText = d => { if (d == null || isNaN(d)) return "—"; const p = Math.round(d * 100); return (p > 0 ? "+" : "") + p + " pts"; };
+const fmtDate = s => { try { return new Date(s).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); } catch(e){ return ""; } };
+const clone = o => JSON.parse(JSON.stringify(o || {}));
+
+function summarise(att){
+  if (!att || !att.answers) return null;
+  const per = {}; let sum = 0, n = 0;
+  for (const L of SCORED_LEVELS){ const s = levelScore(att.answers[L.id]); per[L.id] = s; if (s != null){ sum += s; n++; } }
+  return { per, score: n ? sum / SCORED_LEVELS.length : null, answered:n, complete: !!att.completedAt };
+}
+
+/* ------------------------------------------------------------------ state */
+const S = { phase: CONNECTED ? "closed" : "pre", phaseLoaded: !CONNECTED, code:null, my:null, remote:null, view:"home", run:null, err:"",
+  sync:"idle", admin:false, key:null, all:[], loadedAt:null, loading:false, detail:null };
+const app = document.getElementById("app");
+const recKey = c => "mwq2.rec." + c;
+function persist(){ if (S.code && S.my) LS.set(recKey(S.code), S.my); }
+function cleanCode(c){ return String(c || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20); }
+function displayName(a){ return a.label ? a.label + " · " + a.id : a.id; }
+
+let writeQ = Promise.resolve();
+function sendRound(round, completed){
+  if (!S.my || !S.my[round]) return Promise.resolve();
+  persist();
+  if (!CONNECTED) { if (completed) S.sync = "ok"; return Promise.resolve(); }
+  const r = S.my[round]; const sm = summarise(r);
+  const payload = { action:"save", code:S.code, name:S.my.name || "", round, completed:!!completed,
+    answers:r.answers || {}, conf:{}, scores: sm ? sm.per : {}, score: sm ? sm.score : null };
+  writeQ = writeQ.then(() => api(payload)).then(() => {
+    if (completed){ S.sync = "ok"; }
+    S.err = "";
+  }).catch(e => {
+    S.err = errText(e) + (e && e.code === "round_closed" ? "" : " Your answers are kept on this device.");
+    if (completed) S.sync = "failed";
+    if (S.view === "done") render();
+  });
+  return writeQ;
+}
+
+/* ------------------------------------------------------------------ routing */
+async function loadPhase(){
+  if (!CONNECTED) return;
+  try { const j = await apiGet({ action:"phase" }); const changed = j.phase !== S.phase || !S.phaseLoaded; S.phase = j.phase; S.phaseLoaded = true; if (changed && S.view === "home") render(); }
+  catch(e){ if (!S.phaseLoaded){ S.phaseLoaded = true; S.err = errText(e); if (S.view === "home") render(); } }
+}
+function route(){
+  if (S.view === "play") return;
+  if (location.hash === "#teacher"){ S.view = S.key != null ? "dash" : "login"; if (S.key) loadResults(); }
+  else if (["login","dash","detail"].includes(S.view)) S.view = "home";
+  render();
+}
+function boot(){
+  const saved = LS.get("mwq2.code");
+  if (saved){ S.code = saved; S.my = LS.get(recKey(saved)) || { code:saved }; }
+  const k = SS.get("mwq2.key"); if (k){ S.key = k; S.admin = true; }
+  window.addEventListener("hashchange", route);
+  route(); loadPhase();
+  setInterval(() => { if (S.view === "home") loadPhase(); if (S.view === "dash" && document.visibilityState === "visible") loadResults(true); }, 30000);
+}
+function render(){
+  app.replaceChildren();
+  const v = S.view;
+  if (v === "play") app.append(viewPlay());
+  else if (v === "done") app.append(viewDone());
+  else if (v === "login") app.append(viewLogin());
+  else if (v === "dash") app.append(viewDash());
+  else if (v === "detail") app.append(viewDetail());
+  else app.append(viewHome());
+  window.scrollTo({ top:0 });
+}
+function setupNotice(){
+  const bad = CONFIG.SCRIPT_URL && CONFIG.SCRIPT_URL !== "PASTE_YOUR_WEB_APP_URL_HERE";
+  return h("div",{class:"notice"}, h("b",{}, "Not connected yet. "), bad
+    ? "The URL in index.html isn't a Web app URL. It should start with https://script.google.com/macros/s/ and end with /exec. It currently reads: " + CONFIG.SCRIPT_URL.slice(0, 80)
+    : "This copy isn't linked to your Google Sheet, so nothing is saved. Paste your Web app URL into the SETTINGS line near the top of the page's code.");
+}
+
+/* ------------------------------------------------------------------ home */
+function viewHome(){
+  const col = h("div",{class:"col stack"});
+  col.append(h("div",{class:"brand"}, h("b",{}, "money, decoded"), h("span",{class:"pill dark"}, "LSE workshop")));
+  if (!CONNECTED) col.append(setupNotice());
+  col.append(h("div",{class:"hero stack", style:"gap:10px"},
+    h("span",{class:"eyebrow"}, "Where does money come from?"),
+    h("h1",{}, "Eleven short levels. Real decisions."),
+    h("p",{class:"muted"}, "Settle debts in an ancient temple, run a bank for a day, steer interest rates and pay in digital euros at a Lisbon market. You'll play once before the workshop and once after, to see how your thinking changes."),
+    h("div",{class:"phases"}, ["01 Introduce","02 Engage","03 Apply","04 Challenge","05 Consolidate"].map(t => h("span",{}, t)))));
+
+  const phase = S.phase;
+  const card = h("div",{class:"card stack"});
+  if (!S.phaseLoaded) card.append(h("p",{class:"muted"}, "Checking which round is open…"));
+  else if (phase === "closed"){
+    card.append(h("span",{class:"pill"}, "Closed"), h("h2",{}, "Nothing open right now"),
+      h("p",{class:"muted"}, "Your instructor opens round 1 before the workshop and round 2 at the end. This page checks every 30 seconds."),
+      h("button",{class:"btn ghost small", style:"align-self:flex-start", onclick:()=>loadPhase()}, "Check now"));
+  } else {
+    const att = S.my && S.my[phase]; const done = att && att.completedAt;
+    const doneN = att && att.answers ? LEVELS.filter(L => att.answers[L.id]).length : 0;
+    card.append(h("span",{class:"pill green"}, phase === "pre" ? "Round 1 is open" : "Round 2 is open"),
+      h("h2",{}, done ? "You've finished this round" : doneN ? "Pick up where you left off" : phase === "pre" ? "What do you already think?" : "Same levels, round two"),
+      h("p",{class:"muted"}, phase === "pre" ? "Go with your gut. You won't see right or wrong in this round, only what happens next." : "This time you'll see the verdict and the reasoning after every decision, and earn XP."));
+    if (!done){
+      const codeIn = h("input",{type:"text",id:"code",maxlength:"20",autocomplete:"off",autocapitalize:"characters",placeholder:"e.g. your candidate number",value:S.code || ""});
+      const nameIn = h("input",{type:"text",id:"name",maxlength:"60",autocomplete:"off",placeholder:"Optional",value:(S.my && S.my.name) || ""});
+      const msg = h("p",{class:"err",hidden:true});
+      card.append(h("div",{}, h("label",{class:"lbl",for:"code"}, "Your code"), codeIn, h("p",{class:"muted",style:"font-size:13px;margin-top:6px"}, "Use the same code in both rounds. It's how your before and after are matched.")),
+        h("div",{}, h("label",{class:"lbl",for:"name"}, "First name (optional)"), nameIn), msg,
+        h("button",{class:"btn full", onclick:()=>{
+          const code = cleanCode(codeIn.value);
+          if (code.length < 3){ msg.hidden = false; msg.textContent = "Enter a code of at least 3 letters or numbers."; codeIn.focus(); return; }
+          if (code !== S.code){ S.code = code; S.my = LS.get(recKey(code)) || { code }; }
+          S.my.name = nameIn.value.trim().slice(0, 60); LS.set("mwq2.code", code);
+          startRound(phase, false);
+        }}, doneN ? "Continue · level " + (doneN + 1) : "Start round " + (phase === "pre" ? "1" : "2")),
+        h("p",{class:"muted",style:"font-size:12px"}, "Your instructor sees your code, name and answers. Other students don't."));
+    } else card.append(h("button",{class:"btn full", onclick:()=>{ S.view = "done"; render(); }}, phase === "post" ? "See my progress" : "See my status"));
+  }
+  col.append(card);
+  const att = S.my && S.my[phase];
+  col.append(h("div",{class:"levels-list"}, LEVELS.map((L, i) => h("div",{class:"lv-item"},
+    h("span",{class:"ic", html:icon(L.icon, 26)}),
+    h("div",{}, h("span",{class:"eyebrow",style:"font-size:10px"}, L.phase + " · " + L.fmt), h("b",{}, L.title)),
+    att && att.answers && att.answers[L.id] ? h("span",{class:"tick"}, "✓") : h("small",{}, String(i + 1))))));
+  col.append(h("p",{class:"muted",style:"font-size:13px;text-align:center"}, h("a",{href:"#teacher"}, "Instructor dashboard")));
+  return col;
+}
+
+/* ------------------------------------------------------------------ playing */
+function startRound(phase, preview){
+  const prev = !preview && S.my && S.my[phase] && !S.my[phase].completedAt ? S.my[phase] : null;
+  S.run = { phase, preview, feedback: phase === "post" || preview, answers: prev ? clone(prev.answers) : {}, xp: (prev && prev.xp) || 0,
+    startedAt: (prev && prev.startedAt) || new Date().toISOString(), idx:0 };
+  while (S.run.idx < LEVELS.length && S.run.answers[LEVELS[S.run.idx].id]) S.run.idx++;
+  if (S.run.idx >= LEVELS.length) S.run.idx = 0;
+  if (!preview){ S.my[phase] = Object.assign({}, S.my[phase] || {}, { startedAt:S.run.startedAt, answers:S.run.answers, xp:S.run.xp }); persist(); }
+  S.view = "play"; render();
+}
+function commitRun(){
+  const r = S.run; if (!r || r.preview) return;
+  S.my[r.phase] = Object.assign({}, S.my[r.phase], { answers:r.answers, xp:r.xp });
+  sendRound(r.phase, false);
+}
+function exitRun(){
+  const r = S.run; RUN = null;
+  if (r && !r.preview) commitRun();
+  S.run = null; S.view = r && r.preview && S.admin ? "dash" : "home"; render();
+}
+function viewPlay(){
+  const r = S.run, L = LEVELS[r.idx];
+  P.xp = h("span",{class:"xp", style: r.feedback ? "" : "visibility:hidden"}, "⚡ " + r.xp + " XP");
+  const speedBtn = h("button",{onclick:()=>{ SPEED = SPEED === 1 ? 2 : 1; speedBtn.textContent = SPEED + "x"; }, "aria-label":"Playback speed"}, SPEED + "x");
+  const skip = r.preview ? h("button",{onclick:()=>{ RUN = null; S.run.idx = (S.run.idx + 1) % LEVELS.length; render(); }}, "Skip") : null;
+  P.stage = h("div",{class:"stage"}); P.feed = h("div",{class:"feed", role:"log", "aria-live":"polite"}); P.dock = h("div",{class:"dock"});
+  const wrap = h("div",{class:"player"},
+    h("div",{class:"topbar"}, h("button",{class:"x","aria-label":"Save and exit", onclick:exitRun}, "×"),
+      h("div",{class:"segs","aria-label":"Level " + (r.idx + 1) + " of " + LEVELS.length}, LEVELS.map((_, i) => h("i",{class: i < r.idx ? "done" : i === r.idx ? "now" : ""}))), P.xp),
+    h("div",{class:"lvhead"}, h("div",{}, h("span",{class:"eyebrow"}, L.fmt), h("h2",{title:L.title}, L.title)), h("div",{class:"speed"}, r.preview ? h("span",{class:"pill"}, "Preview") : null, speedBtn, skip)),
+    h("div",{class:"screen"}, P.stage, P.feed, P.dock));
+  setTimeout(() => playLevel(L), 0);
+  return wrap;
+}
+async function playLevel(L){
+  RUN = { token:Symbol(L.id), LV:{}, feedback:S.run.feedback, xp:S.run.xp };
+  try {
+    P.stage.innerHTML = L.art();
+    P.feed.replaceChildren(h("div",{class:"intro"}, h("span",{class:"fmt"}, L.fmt + " · " + L.tag), h("h2",{}, L.title), h("p",{class:"muted"}, L.blurb)));
+    await A.tap(S.run.idx === 0 ? "Let's go" : "Start level");
+    P.feed.replaceChildren(); P.stage.innerHTML = "";
+    await L.play();
+    S.run.answers[L.id] = RUN.LV; S.run.xp = RUN.xp;
+    commitRun();
+    const sc = levelScore(RUN.LV);
+    const last = S.run.idx === LEVELS.length - 1;
+    const nextBtn = h("button",{class:"btn full"}, last ? "Finish round" : "Next level");
+    A.dock(h("div",{class:"sheet " + (RUN.feedback ? "good" : "neutral")},
+      h("h3",{}, "Level complete", RUN.feedback && sc != null ? h("span",{class:"gain"}, pct(sc) + " of decisions right") : null),
+      h("p",{}, last ? "That's every level." : "Up next: " + LEVELS[S.run.idx + 1].title)), nextBtn);
+    await untilClick(nextBtn);
+    RUN = null;
+    if (last) return finishRound();
+    S.run.idx++; render();
+  } catch(e){
+    if (e instanceof Abort) return;
+    console.error(e);
+    A.dock(h("div",{class:"err"}, "Something went wrong in this level. Your earlier levels are saved."), h("button",{class:"btn full", onclick:exitRun}, "Back to start"));
+  }
+}
+function finishRound(){
+  const r = S.run;
+  if (!r.preview){
+    S.my[r.phase] = Object.assign({}, S.my[r.phase], { answers:r.answers, xp:r.xp, completedAt:new Date().toISOString() });
+    S.sync = CONNECTED ? "sending" : "ok"; S.view = "done";
+    sendRound(r.phase, true).then(() => { if (S.view === "done") render(); });
+    if (r.phase === "post" && !(S.my.pre && S.my.pre.completedAt) && CONNECTED)
+      apiGet({ action:"mine", code:S.code }).then(j => { S.remote = j.rounds || null; if (S.view === "done") render(); }).catch(() => {});
+  } else { S.view = S.admin ? "dash" : "home"; S.lastPreview = summarise({ answers:r.answers, completedAt:1 }); }
+  S.run = null; render();
+}
+
+/* ------------------------------------------------------------------ done */
+function syncBox(round){
+  if (!CONNECTED) return setupNotice();
+  if (S.sync === "sending") return h("div",{class:"notice"}, "Sending your answers…");
+  if (S.sync === "failed") return h("div",{class:"err stack",style:"gap:10px"}, h("span",{}, S.err || "Your answers didn't send."),
+    h("button",{class:"btn small", style:"align-self:flex-start", onclick:()=>{ S.sync = "sending"; render(); sendRound(round, true).then(() => render()); }}, "Try sending again"));
+  return null;
+}
+function hbars(rows){ return h("div",{class:"bars"}, rows.map(r => h("div",{class:"bar-row"}, h("span",{class:"lab"}, r.label), h("div",{class:"track"}, hbar(r.a, "var(--gold)"), hbar(r.b, "var(--green)"))))); }
+function hbar(v, color){ return h("div",{class:"hbar"}, h("div",{class:"bg"}, h("div",{class:"fill", style:"width:" + (v == null ? 0 : Math.round(v * 100)) + "%;background:" + color})), h("span",{class:"v"}, v == null ? "—" : pct(v))); }
+function legend(a, b){ return h("div",{class:"legend"}, h("span",{}, h("i",{style:"background:var(--gold)"}), a), h("span",{}, h("i",{style:"background:var(--green)"}), b)); }
+function viewDone(){
+  const col = h("div",{class:"col stack"});
+  col.append(h("div",{class:"brand"}, h("b",{}, "money, decoded"), h("span",{class:"pill dark"}, "LSE workshop")));
+  const post = summarise(S.my && S.my.post);
+  let pre = summarise(S.my && S.my.pre);
+  if ((!pre || !pre.complete) && S.remote && S.remote.pre && S.remote.pre.completed) pre = { complete:true, score:S.remote.pre.score, per:S.remote.pre.scores || {} };
+  if (!post || !post.complete){
+    col.append(h("div",{class:"card stack"}, h("span",{class:"pill green"}, "Round 1 done"), h("h2",{}, "Hold that thought."), syncBox("pre"),
+      h("p",{}, "We'll unpack all of this in the workshop. At the end you'll replay the same levels with the same code (" + S.code + "), and this time see the reasoning behind every decision."),
+      h("button",{class:"btn ghost", onclick:()=>{ S.view = "home"; render(); }}, "Back to start")));
+    return col;
+  }
+  const d = pre && pre.complete ? post.score - pre.score : null;
+  col.append(h("div",{class:"card stack"}, h("span",{class:"eyebrow"}, "Your progress"), syncBox("post"),
+    h("div",{class:"row",style:"gap:22px;align-items:flex-end"},
+      h("div",{}, h("div",{class:"big muted"}, pre && pre.complete ? pct(pre.score) : "—"), h("span",{class:"muted"}, "Round 1")),
+      h("div",{class:"big",style:"color:var(--gold)","aria-hidden":"true"}, "→"),
+      h("div",{}, h("div",{class:"big"}, pct(post.score)), h("span",{class:"muted"}, "Round 2")),
+      d != null ? h("span",{class:"pill " + (d >= 0 ? "green" : "")}, deltaText(d)) : null),
+    S.my.post.xp ? h("p",{class:"xp",style:"align-self:flex-start"}, "⚡ " + S.my.post.xp + " XP earned") : null,
+    h("p",{class:"muted"}, pre && pre.complete ? "Same levels, before and after the workshop." : "We couldn't find a finished round 1 for code " + S.code + ".")));
+  col.append(h("div",{class:"card stack"}, h("h3",{}, "Level by level"), hbars(SCORED_LEVELS.map(L => ({ label:L.title, a: pre && pre.complete ? pre.per[L.id] : null, b: post.per[L.id] }))), legend("Round 1","Round 2")));
+  col.append(h("button",{class:"btn ghost", onclick:()=>{ S.view = "home"; render(); }}, "Back to start"));
+  return col;
+}
+
+/* ------------------------------------------------------------------ instructor */
+function viewLogin(){
+  const pw = h("input",{type:"password",id:"pw",autocomplete:"current-password"});
+  const msg = h("p",{class:"err",hidden:!S.err}, S.err);
+  const go = async () => {
+    if (!CONNECTED){ S.admin = true; S.key = ""; S.view = "dash"; render(); return; }
+    const k = pw.value.trim(); if (!k){ msg.hidden = false; msg.textContent = "Type your instructor password."; return; }
+    S.err = ""; msg.hidden = true;
+    try { const j = await api({ action:"results", key:k }); S.key = k; S.admin = true; SS.set("mwq2.key", k); applyResults(j); S.view = "dash"; render(); }
+    catch(e){ msg.hidden = false; msg.textContent = errText(e); }
+  };
+  pw.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  return h("div",{class:"col stack"}, h("div",{class:"brand"}, h("b",{}, "money, decoded"), h("span",{class:"pill dark"}, "Instructor")),
+    !CONNECTED ? setupNotice() : null,
+    h("div",{class:"card stack"}, h("h1",{style:"font-size:30px"}, "Class results"),
+      CONNECTED ? h("div",{}, h("label",{class:"lbl",for:"pw"}, "Instructor password"), pw, h("p",{class:"muted",style:"font-size:13px;margin-top:6px"}, "The password you set in the Google Apps Script.")) : h("p",{class:"muted"}, "Once connected you'll sign in here."),
+      msg, h("div",{class:"row"}, h("button",{class:"btn", onclick:go}, CONNECTED ? "Open dashboard" : "See the empty dashboard"), h("a",{href:"#"}, "Back to the quiz"))));
+}
+function applyResults(j){
+  S.phase = j.phase || S.phase; S.phaseLoaded = true;
+  const by = {};
+  for (const r of (j.rows || [])){
+    const a = by[r.code] || (by[r.code] = { id:r.code, label:"" });
+    if (r.name) a.label = r.name;
+    a[r.round] = { answers:r.answers || {}, completedAt: r.completed ? (r.updatedAt || true) : null, startedAt:r.startedAt };
+    if (!a.updatedAt || (r.updatedAt && r.updatedAt > a.updatedAt)) a.updatedAt = r.updatedAt;
+  }
+  S.all = Object.values(by); S.loadedAt = new Date();
+}
+async function loadResults(quiet){
+  if (!CONNECTED || S.loading) return;
+  S.loading = true; if (!quiet && S.view === "dash") render();
+  try { applyResults(await api({ action:"results", key:S.key })); S.err = ""; }
+  catch(e){ if (e && (e.code === "wrong_password" || e.code === "password_not_set")){ SS.del("mwq2.key"); S.key = null; S.admin = false; S.err = errText(e); S.view = "login"; } else S.err = errText(e); }
+  S.loading = false; if (S.view === "dash" || S.view === "login") render();
+}
+async function setPhase(p){
+  if (!CONNECTED){ S.phase = p; render(); return; }
+  const old = S.phase; S.phase = p; render();
+  try { await api({ action:"setPhase", key:S.key, phase:p }); } catch(e){ S.phase = old; S.err = "Couldn't change the round: " + errText(e); render(); }
+}
+function classStats(){
+  const rows = S.all.map(att => ({ id:att.id, name:displayName(att), pre:summarise(att.pre), post:summarise(att.post), att }));
+  const preDone = rows.filter(r => r.pre && r.pre.complete), postDone = rows.filter(r => r.post && r.post.complete);
+  const paired = rows.filter(r => r.pre && r.pre.complete && r.post && r.post.complete);
+  const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  return { rows, preDone, postDone, paired, preAvg: avg(preDone.map(r => r.pre.score)), postAvg: avg(postDone.map(r => r.post.score)),
+    gain: avg(paired.map(r => r.post.score - r.pre.score)),
+    perL: SCORED_LEVELS.map(L => ({ label:L.title, a: avg(preDone.map(r => r.pre.per[L.id]).filter(x => x != null)), b: avg(postDone.map(r => r.post.per[L.id]).filter(x => x != null)) })) };
+}
+function tileR(v, lab, cls){ return h("div",{class:"tileR"}, h("b",{class:cls || ""}, v), h("span",{}, lab)); }
+function cellR(s){ if (!s) return "—"; if (!s.complete) return "In progress (" + s.answered + "/" + SCORED_LEVELS.length + ")"; return pct(s.score); }
+function stanceOf(att, key){ const x = att[key] && att[key].completedAt && att[key].answers && att[key].answers.L10 && att[key].answers.L10.stance; return x || null; }
+function viewDash(){
+  const st = classStats();
+  const col = h("div",{class:"col wide stack"});
+  col.append(h("div",{class:"brand"}, h("b",{}, "money, decoded"), h("div",{class:"row"},
+    h("button",{class:"btn ghost small", disabled:S.loading, onclick:()=>loadResults()}, S.loading ? "Refreshing…" : "Refresh"),
+    h("button",{class:"btn ghost small", onclick:()=>startRound(S.phase === "post" ? "post" : "pre", true)}, "Preview the levels"),
+    h("button",{class:"btn ghost small", onclick:()=>{ SS.del("mwq2.key"); S.key = null; S.admin = false; location.hash = ""; }}, "Sign out"))));
+  if (!CONNECTED) col.append(setupNotice());
+  col.append(h("div",{class:"stack",style:"gap:4px"}, h("span",{class:"eyebrow"}, "Instructor"), h("h1",{style:"font-size:34px"}, "Class results"),
+    S.loadedAt ? h("p",{class:"muted",style:"font-size:13px"}, "Updated " + S.loadedAt.toLocaleTimeString() + " · refreshes every 30 seconds") : null));
+  if (S.lastPreview){ col.append(h("div",{class:"notice"}, "Preview finished: " + pct(S.lastPreview.score) + ". Nothing was saved.")); S.lastPreview = null; }
+  col.append(h("div",{class:"card row",style:"justify-content:space-between"},
+    h("div",{}, h("h3",{}, "What students see now"), h("p",{class:"muted",style:"font-size:14px"}, "Students' pages pick up the change within 30 seconds.")),
+    h("div",{class:"seg3",role:"group"}, [["closed","Closed"],["pre","Round 1 open"],["post","Round 2 open"]].map(([k, lab]) =>
+      h("button",{class:S.phase === k ? "sel" : "", "aria-pressed":String(S.phase === k), onclick:()=>setPhase(k)}, lab)))));
+  if (S.err) col.append(h("div",{class:"err"}, S.err));
+  col.append(h("div",{class:"tilesR"},
+    tileR(String(st.rows.length), "students started"), tileR(st.preDone.length + " / " + st.postDone.length, "finished round 1 / round 2"),
+    tileR(pct(st.preAvg), "average, round 1"), tileR(pct(st.postAvg), "average, round 2"),
+    tileR(st.paired.length ? deltaText(st.gain) : "—", "average gain (" + st.paired.length + " played both)", st.gain > 0 ? "up" : st.gain < 0 ? "down" : "")));
+  if (!st.rows.length){ col.append(h("div",{class:"empty stack"}, h("h3",{}, "No answers yet"), h("p",{class:"muted"}, "Share the link, open round 1, and results appear here level by level, matched by each student's code."))); return col; }
+  col.append(h("div",{class:"card stack"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h3",{}, "Which levels landed"), legend("Round 1 average","Round 2 average")), hbars(st.perL)));
+  const count = key => { const c = DEBATE_LEVELS.map(() => 0); st.rows.forEach(r => { const x = stanceOf(r.att, key); if (x && x.final != null) c[x.final]++; }); return c; };
+  const a = count("pre"), b = count("post"), mx = Math.max(1, ...a, ...b);
+  const cbar = (n, color) => h("div",{class:"hbar"}, h("div",{class:"bg"}, h("div",{class:"fill",style:"width:" + Math.round(n / mx * 100) + "%;background:" + color})), h("span",{class:"v"}, String(n)));
+  col.append(h("div",{class:"card stack"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h3",{}, "Debate: scared of digital money? (final position)"), legend("Round 1","Round 2")),
+    h("div",{class:"bars"}, DEBATE_LEVELS.map((lab, i) => h("div",{class:"bar-row"}, h("span",{class:"lab"}, lab), h("div",{class:"track"}, cbar(a[i], "var(--gold)"), cbar(b[i], "var(--green)")))))));
+  const open = id => { S.detail = id; S.view = "detail"; render(); };
+  col.append(h("div",{class:"stack"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h3",{}, "Every student"), h("button",{class:"btn ghost small", onclick:exportCsv}, "Download CSV")),
+    h("div",{class:"tbl"}, h("table",{}, h("thead",{}, h("tr",{}, ["Student","Round 1","Round 2","Change","Last saved"].map(t => h("th",{}, t)))),
+      h("tbody",{}, st.rows.sort((x, y) => x.name.localeCompare(y.name)).map(r => {
+        const d = r.pre && r.pre.complete && r.post && r.post.complete ? r.post.score - r.pre.score : null;
+        return h("tr",{class:"click", tabindex:"0", onclick:()=>open(r.id), onkeydown:e => { if (e.key === "Enter") open(r.id); }},
+          h("td",{}, r.name), h("td",{class:"n"}, cellR(r.pre)), h("td",{class:"n"}, cellR(r.post)),
+          h("td",{class:"n " + (d > 0 ? "up" : d < 0 ? "down" : "")}, d == null ? "—" : deltaText(d)), h("td",{class:"muted"}, r.att.updatedAt ? fmtDate(r.att.updatedAt) : ""));
+      })))),
+    h("p",{class:"muted",style:"font-size:13px"}, "Tap a student to see every decision side by side. Rows are matched by the code students typed, so a typo shows as two students.")));
+  return col;
+}
+function describeLevel(L, ans){
+  if (!ans) return h("p",{class:"muted"}, "Not played");
+  if (L.id === "L10" && ans.stance) return h("p",{}, ans.stance.t);
+  if (L.id === "L11") return h("p",{}, (ans.text && ans.text.t) || "—");
+  return h("ol",{class:"steps"}, Object.keys(ans).sort().map(k => { const v = ans[k]; return h("li",{}, (v.s == null ? "" : v.s >= 1 ? "✓ " : v.s > 0 ? "◐ " : "✗ "), v.t || "—"); }));
+}
+function viewDetail(){
+  const att = S.all.find(a => a.id === S.detail);
+  const col = h("div",{class:"col wide stack"});
+  col.append(h("button",{class:"btn ghost small",style:"align-self:flex-start", onclick:()=>{ S.view = "dash"; render(); }}, "← All students"));
+  if (!att){ col.append(h("p",{}, "This student's record isn't available.")); return col; }
+  const pre = summarise(att.pre), post = summarise(att.post);
+  col.append(h("div",{class:"card stack"}, h("span",{class:"eyebrow"}, "Student"), h("h2",{}, displayName(att)),
+    h("div",{class:"tilesR"}, tileR(cellR(pre), "round 1"), tileR(cellR(post), "round 2"), tileR(pre && post && pre.complete && post.complete ? deltaText(post.score - pre.score) : "—", "change"))));
+  for (const L of LEVELS){
+    const side = (key, s) => h("div",{class:"tileR stack",style:"gap:6px"},
+      h("span",{class:"eyebrow",style:"color:var(--muted)"}, (key === "pre" ? "Round 1" : "Round 2") + (s && s.per[L.id] != null ? " · " + pct(s.per[L.id]) : "")),
+      describeLevel(L, att[key] && att[key].answers && att[key].answers[L.id]));
+    col.append(h("div",{class:"card stack",style:"gap:10px"}, h("span",{class:"eyebrow"}, L.phase + " · " + L.fmt), h("h3",{}, L.title), h("div",{class:"detail-grid"}, side("pre", pre), side("post", post))));
+  }
+  return col;
+}
+function exportCsv(){
+  const st = classStats();
+  const esc = v => { let s = v == null ? "" : String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const head = ["Code","Name","Round 1 %","Round 2 %","Change (pts)"].concat(SCORED_LEVELS.flatMap(L => [L.title + " (R1)", L.title + " (R2)"])).concat(["Debate R1","Debate R2","Own words R1","Own words R2"]);
+  const lines = [head.map(esc).join(",")];
+  for (const r of st.rows){
+    const P1 = r.pre && r.pre.complete ? r.pre : null, P2 = r.post && r.post.complete ? r.post : null;
+    const row = [r.id, r.att.label || "", P1 ? Math.round(P1.score * 100) : "", P2 ? Math.round(P2.score * 100) : "", P1 && P2 ? Math.round((P2.score - P1.score) * 100) : ""];
+    for (const L of SCORED_LEVELS){ row.push(P1 && P1.per[L.id] != null ? Math.round(P1.per[L.id] * 100) : ""); row.push(P2 && P2.per[L.id] != null ? Math.round(P2.per[L.id] * 100) : ""); }
+    const g = (k, lv, f) => { const a = r.att[k] && r.att[k].answers && r.att[k].answers[lv]; return a && a[f] ? a[f].t : ""; };
+    row.push(g("pre","L10","stance"), g("post","L10","stance"), g("pre","L11","text"), g("post","L11","text"));
+    lines.push(row.map(esc).join(","));
+  }
+  const blob = new Blob(["﻿" + lines.join("\n")], { type:"text/csv;charset=utf-8" });
+  const a = h("a",{ href:URL.createObjectURL(blob), download:"money-workshop-results.csv" });
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+boot();
+</script>
+</body>
+</html>
